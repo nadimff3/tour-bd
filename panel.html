@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMF | MASTER ADMIN PANEL PRO</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+       
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        :root { 
+            --primary: #00d2ff; 
+            --bg: #020b18; 
+            --card: #0a192f; 
+            --text: #e6f1ff; 
+            --accent: #ff0055; 
+            --success: #28a745; 
+            --warning: #ffcc00;
+            --info: #007bff;
+        }
+
+        /* THEME CLASSES */
+        body.FIRE_THEME { --primary: #ff4500; --bg: #1a0500; --card: #330a00; }
+        body.WATER_THEME { --primary: #1ca3ec; --bg: #000b14; --card: #001f33; }
+        body.GOLD_THEME { --primary: #ffd700; --bg: #1a1600; --card: #332b00; }
+        body.NEON_CYBER_THEME { --primary: #00ffcc; --bg: #001a14; --card: #003329; }
+        body.DARK_ULTRA_THEME { --primary: #888888; --bg: #000000; --card: #111111; }
+        body.ICE_THEME { --primary: #00ffff; --bg: #001a1a; --card: #003333; }
+        body.BLOOD_RED_THEME { --primary: #ff0000; --bg: #1a0000; --card: #330000; }
+        body.DRAGON_THEME { --primary: #32cd32; --bg: #051a05; --card: #0a330a; }
+        body.SPACE_GALAXY_THEME { --primary: #8a2be2; --bg: #0d001a; --card: #1a0033; }
+        body.LIGHT_BLUE_OCEAN_THEME { --primary: #87ceeb; --bg: #00131a; --card: #002633; }
+        body.PURPLE_VORTEX_THEME { --primary: #9370db; --bg: #0f001a; --card: #1f0033; }
+        body.GREEN_NATURE_THEME { --primary: #228b22; --bg: #001a00; --card: #003300; }
+        body.STEEL_METAL_THEME { --primary: #a9a9a9; --bg: #111111; --card: #222222; }
+        body.LIGHTNING_ELECTRIC_THEME { --primary: #ffff00; --bg: #1a1a00; --card: #333300; }
+        body.ROYAL_BLACK_GOLD_THEME { --primary: #daa520; --bg: #0a0800; --card: #141000; }
+        body.default-theme { --primary: #00d2ff; --bg: #020b18; --card: #0a192f; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            padding: 20px 10px 50px 10px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        h1, h2, h3, th, button, .theme-name, .rule-label { 
+            font-family: 'Inter', sans-serif; 
+            font-weight: 700; 
+        }
+        input, select, textarea { 
+            font-family: 'Inter', sans-serif; 
+        }
+
+        .container { max-width: 1200px; margin: auto; display: none; padding-bottom: 50px; }
+        h1 { color: var(--primary); text-align: center; margin: 20px 0; letter-spacing: 2px; }
+
+        /* PIN SYSTEM CSS */
+        #pin-auth { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.5s ease; }
+        .auth-box { background: var(--card); padding: 30px; border-radius: 15px; border: 1px solid var(--primary); width: 100%; max-width: 350px; text-align: center; box-shadow: 0 0 20px rgba(0, 210, 255, 0.1); }
+        .pin-dots { font-size: 2.5rem; color: var(--primary); margin: 20px 0; letter-spacing: 15px; display: flex; justify-content: center; height: 50px; align-items: center;}
+        .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+        .pin-btn { padding: 18px; font-size: 1.2rem; background: rgba(0,0,0,0.4); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; cursor: pointer; font-weight: bold; transition: all 0.2s ease; }
+        .pin-btn:hover, .pin-btn:active { background: var(--primary); color: #000; border-color: var(--primary); transform: scale(0.95); }
+        .pin-btn.action { background: rgba(255,255,255,0.1); }
+        
+        /* NAVIGATION & MENU CSS */
+        .section-header { color: #fff; margin: 30px 0 15px 0; font-size: 1.1rem; border-bottom: 2px solid var(--primary); padding-bottom: 5px; display: inline-block; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .menu-card { background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 25px 15px; text-align: center; cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .menu-card:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0, 210, 255, 0.15); background: rgba(0, 210, 255, 0.05); }
+        .menu-icon { font-size: 2.5rem; color: var(--primary); }
+        .menu-title { font-size: 0.9rem; font-weight: 700; letter-spacing: 1px; color: #fff; }
+        
+        .feature-section { display: none; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .back-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        .btn-back { background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: 0.3s; width: auto; }
+        .btn-back:hover { background: var(--primary); color: #000; }
+
+        /* GENERAL UI CSS */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255, 0.1); margin-bottom: 15px; transition: border-color 0.3s ease, background 0.3s ease; }
+        h2.card-title { font-size: 0.85rem; margin-bottom: 15px; color: var(--primary); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+
+        input, select, textarea { width: 100%; padding: 10px; margin-bottom: 10px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: #fff; outline: none; font-size: 0.8rem; transition: border-color 0.3s ease; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        button { width: 100%; padding: 12px; border-radius: 8px; border: none; cursor: pointer; transition: 0.3s; font-size: 0.75rem; font-weight: 600; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-post { background: var(--primary); color: #020c1b; }
+        .btn-ban { background: var(--accent); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: #020c1b; }
+        .btn-info { background: var(--info); color: white; }
+        .btn-sm { padding: 6px 12px; width: auto; font-size: 0.6rem; margin: 2px; }
+
+        .table-res { overflow-x: auto; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { color: var(--primary); font-size: 0.7rem; text-align: left; padding: 12px; border-bottom: 2px solid rgba(255,255,255,0.1); }
+        td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.8rem; vertical-align: middle; }
+
+        .match-item { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
+        .match-item-controls { margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap; }
+
+        .modal { display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background-color: var(--card); border: 1px solid var(--primary); padding: 20px; border-radius: 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;}
+
+        .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 15px; }
+        .theme-card { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255, 0.1); padding: 15px; border-radius: 12px; text-align: center; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .theme-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5); border-color: var(--primary); background: rgba(0, 0, 0, 0.7); }
+        .theme-icon-display { font-size: 2.2rem; margin-bottom: 10px; filter: drop-shadow(0 0 8px currentColor); animation: themePulse 2.5s infinite; }
+        .theme-name { font-size: 0.75rem; margin-bottom: 12px; color: #fff; letter-spacing: 1px; }
+        .theme-active-badge { display: inline-block; background: var(--success); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.65rem; font-weight: bold; }
+        @keyframes themePulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+        .rule-label { color: var(--primary); font-size: 0.75rem; font-weight: bold; margin-bottom: 5px; display: block; }
+        .rule-textarea { margin-bottom: 15px; min-height: 80px; background: rgba(0, 0, 0, 0.4); }
+        .rule-textarea[readonly] { background: rgba(0, 0, 0, 0.2); cursor: not-allowed; border: 1px dashed rgba(255,255,255,0.2); }
+        
+        .list-item { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body class="default-theme">
+
+    <div id="pin-auth">
+        <div class="auth-box">
+            <h2 style="color: var(--primary); margin-bottom: 5px; font-size: 1.5rem;"><i class="fa-solid fa-lock"></i> SYSTEM LOCK</h2>
+            <p style="font-size: 0.75rem; color: #aaa;">Enter Administrator PIN</p>
+            
+            <div id="pin-dots" class="pin-dots">
+                <span id="dot-1">○</span>
+                <span id="dot-2">○</span>
+                <span id="dot-3">○</span>
+                <span id="dot-4">○</span>
+                <span id="dot-5">○</span>
+                <span id="dot-6">○</span>
+            </div>
+
+            <div class="pin-pad">
+                <button class="pin-btn" onclick="addPin('1')">1</button>
+                <button class="pin-btn" onclick="addPin('2')">2</button>
+                <button class="pin-btn" onclick="addPin('3')">3</button>
+                <button class="pin-btn" onclick="addPin('4')">4</button>
+                <button class="pin-btn" onclick="addPin('5')">5</button>
+                <button class="pin-btn" onclick="addPin('6')">6</button>
+                <button class="pin-btn" onclick="addPin('7')">7</button>
+                <button class="pin-btn" onclick="addPin('8')">8</button>
+                <button class="pin-btn" onclick="addPin('9')">9</button>
+                <button class="pin-btn action" onclick="clearPin()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="pin-btn" onclick="addPin('0')">0</button>
+                <button class="pin-btn action" style="background: var(--primary); color: #000;" onclick="submitPin()"><i class="fa-solid fa-check"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="app-container">
+        
+        <div id="dashboard-menu" class="feature-section" style="display: block;">
+            <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; background: rgba(0,0,0,0.3); padding: 15px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <h1 style="margin: 0; font-size: 1.5rem;"><i class="fa-solid fa-shield-halved"></i> MASTER CONTROL</h1>
+                <button class="btn-ban btn-sm" style="padding: 10px 20px; font-size: 0.8rem;" onclick="logout()">LOGOUT SYSTEM</button>
+            </header>
+
+            <h3 class="section-header">CORE MODULES</h3>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="openSection('sec-matches')">
+                    <i class="fa-solid fa-gamepad menu-icon"></i>
+                    <span class="menu-title">Matches Setup</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-categories')">
+                    <i class="fa-solid fa-layer-group menu-icon"></i>
+                    <span class="menu-title">Game Categories</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-users')">
+                    <i class="fa-solid fa-users-gear menu-icon"></i>
+                    <span class="menu-title">Player Management</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-deposits')">
+                    <i class="fa-solid fa-money-bill-transfer menu-icon"></i>
+                    <span class="menu-title">Deposit Requests</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-withdrawals')">
+                    <i class="fa-solid fa-hand-holding-dollar menu-icon"></i>
+                    <span class="menu-title">Withdrawals</span>
+                </div>
+            </div>
+
+            <h3 class="section-header">CONFIGURATION</h3>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="openSection('sec-settings')">
+                    <i class="fa-solid fa-gear menu-icon"></i>
+                    <span class="menu-title">App Settings</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-sliders')">
+                    <i class="fa-solid fa-images menu-icon"></i>
+                    <span class="menu-title">Image Sliders</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-notify')">
+                    <i class="fa-solid fa-bell menu-icon"></i>
+                    <span class="menu-title">Notifications</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-rules')">
+                    <i class="fa-solid fa-gavel menu-icon"></i>
+                    <span class="menu-title">Rules Management</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-roominfo')">
+                    <i class="fa-solid fa-key menu-icon"></i>
+                    <span class="menu-title">Room Info Share</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-theme')">
+                    <i class="fa-solid fa-palette menu-icon"></i>
+                    <span class="menu-title">Theme Option</span>
+                </div>
+                <div class="menu-card" onclick="openSection('sec-changepin')">
+                    <i class="fa-solid fa-lock menu-icon"></i>
+                    <span class="menu-title">Change PIN</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-matches" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK TO DASHBOARD</button>
+                <h3 style="margin:0; color:var(--primary);">MATCHES MANAGEMENT</h3>
+            </div>
+            
+            <div class="grid">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-plus-circle"></i> CREATE MATCH</h2>
+                    <input type="text" id="m-title" placeholder="Match Title (e.g. Daily Scrims)">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="text" id="m-no" placeholder="Match #">
+                        <select id="m-mode">
+                            <option value="BR SOLO">BR SOLO</option>
+                            <option value="BR DUO">BR DUO</option>
+                            <option value="BR SQUAD">BR SQUAD</option>
+                            <option value="BR SURVIVAL">BR SURVIVAL</option>
+                            <option value="CS 2V2">CS 2V2</option>
+                            <option value="CS 4V4">CS 4V4</option>
+                            <option value="LONE WOLF 1V1">LONE WOLF 1V1</option>
+                            <option value="LONE WOLF 2V2">LONE WOLF 2V2</option>
+                            <option value="FREE MATCH">FREE MATCH</option>
+                        </select>
+                    </div>
+                    <input type="text" id="m-map" placeholder="Map (e.g. Bermuda)">
+                    <input type="datetime-local" id="m-time">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="number" id="m-entry" placeholder="Entry Fee" min="0">
+                        <input type="number" id="m-kill" placeholder="Per Kill Prize" min="0">
+                        <input type="number" id="m-total-prize" placeholder="Total Prize" min="0">
+                        <input type="number" id="m-slots" placeholder="Total Slots (e.g. 48)" min="0">
+                    </div>
+                    <textarea id="m-prize-map" placeholder='Dynamic Prize Map (Optional JSON). e.g. {"1": 100, "2": 50}' rows="2" style="margin-top:10px; font-size:0.75rem;"></textarea>
+                    <button class="btn-post" style="margin-top:10px;" onclick="postMatch()">PUBLISH MATCH</button>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-gamepad"></i> LIVE MATCHES</h2>
+                    <div id="live-matches" style="max-height: 400px; overflow-y: auto;"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fa-solid fa-trophy"></i> MULTI-PLAYER RESULTS</h2>
+                <select id="result-match-select" onchange="loadMatchParticipants(this.value)">
+                    <option value="">-- Select Match --</option>
+                </select>
+                <div class="table-res" style="max-height: 300px; overflow-y: auto; background:rgba(0,0,0,0.3); border-radius:8px; border: 1px solid rgba(255,255,255,0.1);">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>IGN</th>
+                                <th style="width:70px">Kills</th>
+                                <th style="width:70px">Pos</th>
+                                <th style="width:90px">Win (৳)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="multi-result-list">
+                            <tr><td colspan="4" style="text-align:center;">Select a match to view.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn-success" id="btn-submit-results" style="margin-top: 15px;" onclick="submitAllResults()">SUBMIT ALL RESULTS</button>
+            </div>
+        </div>
+
+        <div id="sec-categories" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">GAME CATEGORIES</h3>
+            </div>
+            <div class="grid">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-plus"></i> ADD CATEGORY</h2>
+                    <input type="text" id="cat-title" placeholder="Category Title (e.g. Free Fire)">
+                    <input type="text" id="cat-img" placeholder="Image URL (e.g. https://...)">
+                    <button class="btn-post" onclick="addCategory()">ADD CATEGORY</button>
+                </div>
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-list"></i> EXISTING CATEGORIES</h2>
+                    <div id="category-list" style="max-height: 300px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-users" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">PLAYER MANAGEMENT</h3>
+            </div>
+            <div class="card">
+                <h2 class="card-title" style="justify-content:space-between; flex-wrap: wrap; gap: 10px;">
+                    <span><i class="fa-solid fa-users"></i> ALL USERS</span>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="user-search" placeholder="Search by Name, Email or UID..." onkeyup="renderUsers()" style="margin-bottom:0; padding:6px; min-width:220px;">
+                        <select id="user-filter" onchange="renderUsers()" style="max-width:180px; margin-bottom:0; padding:6px;">
+                            <option value="all">All Users</option>
+                            <option value="active">Active Only</option>
+                            <option value="banned">Banned Only</option>
+                        </select>
+                        <button class="btn-info" style="padding: 6px 12px; height: 100%; margin: 0; width: auto;" onclick="forceRefreshUsers()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </h2>
+                <div class="table-res">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>PLAYER</th>
+                                <th>SEQ UID</th>
+                                <th>EMAIL</th>
+                                <th>BALANCES (Avail / Win)</th>
+                                <th>REFS</th>
+                                <th>STATUS</th>
+                                <th>CONTROL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-rows">
+                            <tr><td colspan="7" style="text-align:center;">Loading users...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-deposits" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">DEPOSIT REQUESTS</h3>
+            </div>
+            <div class="card">
+                <div class="table-res">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>USER</th>
+                                <th>AMOUNT</th>
+                                <th>METHOD & TXN ID</th>
+                                <th>DATE</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deposit-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-withdrawals" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">WITHDRAWAL REQUESTS</h3>
+            </div>
+            <div class="card">
+                <div class="table-res">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>USER</th>
+                                <th>AMOUNT</th>
+                                <th>PAYMENT METHOD / DETAILS</th>
+                                <th>DATE</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="withdraw-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-settings" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">APP CONFIGURATION</h3>
+            </div>
+            <div class="grid">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-mobile-screen"></i> SYSTEM CONTROLS</h2>
+                    <p style="font-size:0.8rem; color:#aaa; margin-bottom: 15px;">Use this to force reload the app for all connected users. Extremely useful after pushing critical updates or data structure changes.</p>
+                    <button class="btn-ban" style="padding: 15px; font-size:1rem;" onclick="triggerForceUpdate()"><i class="fa-solid fa-rotate"></i> FORCE UPDATE ALL USERS APP</button>
+                </div>
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-brands fa-youtube"></i> TUTORIAL LINK</h2>
+                    <input type="text" id="app-yt-link" placeholder="YouTube Video Link for How to Play">
+                    <button class="btn-post" onclick="saveAppConfigs()">SAVE SETTINGS</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-sliders" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">IMAGE SLIDERS</h3>
+            </div>
+            <div class="grid">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-plus"></i> ADD SLIDER</h2>
+                    <input type="text" id="slider-img" placeholder="Image URL">
+                    <input type="text" id="slider-link" placeholder="On-Click Link (Optional)">
+                    <button class="btn-post" onclick="addSlider()">ADD BANNER</button>
+                </div>
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-images"></i> ACTIVE SLIDERS</h2>
+                    <div id="slider-list" style="max-height: 300px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-notify" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">PUSH NOTIFICATIONS</h3>
+            </div>
+            <div class="card">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <div>
+                        <h3 style="font-size:0.85rem; color:var(--primary); margin-bottom:10px;">GLOBAL NOTIFICATION</h3>
+                        <input type="text" id="notif-g-title" placeholder="Notification Title">
+                        <textarea id="notif-g-msg" rows="4" placeholder="Message to all users..."></textarea>
+                        <button class="btn-info" onclick="sendGlobalNotification()">SEND TO ALL</button>
+                    </div>
+                    <div>
+                        <h3 style="font-size:0.85rem; color:var(--primary); margin-bottom:10px;">MATCH NOTIFICATION</h3>
+                        <select id="notif-m-select"><option value="">-- Select Match --</option></select>
+                        <textarea id="notif-m-msg" rows="4" placeholder="Custom message for participants (Optional)..."></textarea>
+                        <button class="btn-info" onclick="sendMatchNotificationManual()">SEND TO PARTICIPANTS</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <h2 class="card-title"><i class="fa-solid fa-list"></i> ACTIVE NOTIFICATIONS</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <div>
+                        <h3 style="font-size:0.85rem; color:var(--primary); margin-bottom:10px;">GLOBAL</h3>
+                        <div id="list-notif-global" style="max-height: 250px; overflow-y: auto;"></div>
+                    </div>
+                    <div>
+                        <h3 style="font-size:0.85rem; color:var(--primary); margin-bottom:10px;">MATCH SPECIFIC</h3>
+                        <div id="list-notif-match" style="max-height: 250px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="sec-rules" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">RULES & POLICIES</h3>
+            </div>
+            <div class="card">
+                <h2 class="card-title" style="justify-content:space-between;">
+                    <span><i class="fa-solid fa-gavel"></i> EDIT MATCH RULES</span>
+                    <button class="btn-info btn-sm" id="btn-edit-rules" onclick="toggleEditRules()">EDIT RULES</button>
+                </h2>
+                <div style="max-height: 500px; overflow-y: auto; padding-right: 5px;">
+                    <label class="rule-label">BR MODE RULES</label>
+                    <textarea id="rule_BR_MODE" class="rule-textarea" readonly></textarea>
+
+                    <label class="rule-label">BR SQUAD RULES</label>
+                    <textarea id="rule_BR_SQUAD" class="rule-textarea" readonly></textarea>
+
+                    <label class="rule-label">BR SURVIVAL RULES</label>
+                    <textarea id="rule_BR_SURVIVAL" class="rule-textarea" readonly></textarea>
+
+                    <label class="rule-label">CS MODE RULES</label>
+                    <textarea id="rule_CS_MODE" class="rule-textarea" readonly></textarea>
+
+                    <label class="rule-label">LONE WOLF RULES</label>
+                    <textarea id="rule_LONE_WOLF" class="rule-textarea" readonly></textarea>
+
+                    <label class="rule-label">FREE MATCH RULES</label>
+                    <textarea id="rule_FREE_MATCH" class="rule-textarea" readonly></textarea>
+                </div>
+                <button class="btn-success" id="btn-save-rules" style="margin-top: 15px; display: none;" onclick="saveAllRules()">SAVE CHANGES</button>
+            </div>
+        </div>
+
+        <div id="sec-roominfo" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">ROOM ID & PASSWORD</h3>
+            </div>
+            <div class="card" style="max-width: 600px; margin: auto;">
+                <h2 class="card-title"><i class="fa-solid fa-key"></i> ASSIGN ROOM DATA</h2>
+                <select id="room-match-select">
+                    <option value="">-- Select Active Match --</option>
+                </select>
+                <input type="text" id="admin-room-id" placeholder="Room ID">
+                <input type="text" id="admin-room-pass" placeholder="Room Password">
+                <button class="btn-info" style="padding: 15px;" onclick="updateRoomInfo()">PUBLISH ROOM DATA & NOTIFY</button>
+            </div>
+        </div>
+
+        <div id="sec-theme" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">APP THEME</h3>
+            </div>
+            <div class="card theme-section" style="border-top: 2px solid var(--primary); box-shadow: 0 0 15px rgba(0, 210, 255, 0.1);">
+                <h2 class="card-title" style="justify-content:space-between; border-bottom: 1px solid rgba(0, 210, 255, 0.3);">
+                    <span><i class="fa-solid fa-palette"></i> SELECT MASTER THEME</span>
+                    <span id="current-active-theme-display" class="theme-active-badge" style="margin:0; background:var(--accent);">Active: Loading...</span>
+                </h2>
+                <div class="theme-grid" id="theme-grid-container"></div>
+            </div>
+        </div>
+
+        <div id="sec-changepin" class="feature-section">
+            <div class="back-nav">
+                <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+                <h3 style="margin:0; color:var(--primary);">SECURITY & PIN</h3>
+            </div>
+            <div class="card" style="max-width: 400px; margin: auto;">
+                <h2 class="card-title"><i class="fa-solid fa-lock"></i> CHANGE ADMIN PIN</h2>
+                <p style="font-size:0.75rem; color:#aaa; margin-bottom: 15px;">Update your remote administration login PIN. Default is 123456.</p>
+                
+                <input type="password" id="cp-old" placeholder="Enter Current PIN" maxlength="6">
+                <input type="password" id="cp-new" placeholder="Enter New 6-Digit PIN" maxlength="6">
+                <input type="password" id="cp-conf" placeholder="Confirm New PIN" maxlength="6">
+                
+                <button class="btn-success" style="margin-top: 10px;" onclick="changeLocalPin()">UPDATE PIN</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h2 class="card-title" style="justify-content:space-between">EDIT MATCH <button class="btn-ban btn-sm" onclick="closeEditModal()">X</button></h2>
+            <input type="hidden" id="e-id">
+            <input type="text" id="e-title" placeholder="Match Title">
+            <input type="text" id="e-no" placeholder="Match #">
+            <select id="e-mode">
+                <option value="BR SOLO">BR SOLO</option>
+                <option value="BR DUO">BR DUO</option>
+                <option value="BR SQUAD">BR SQUAD</option>
+                <option value="BR SURVIVAL">BR SURVIVAL</option>
+                <option value="CS 2V2">CS 2V2</option>
+                <option value="CS 4V4">CS 4V4</option>
+                <option value="LONE WOLF 1V1">LONE WOLF 1V1</option>
+                <option value="LONE WOLF 2V2">LONE WOLF 2V2</option>
+                <option value="FREE MATCH">FREE MATCH</option>
+            </select>
+            <input type="text" id="e-map" placeholder="Map">
+            <input type="datetime-local" id="e-time">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <input type="number" id="e-entry" placeholder="Entry Fee">
+                <input type="number" id="e-kill" placeholder="Per Kill">
+                <input type="number" id="e-total-prize" placeholder="Total Prize">
+                <input type="number" id="e-slots" placeholder="Total Slots">
+            </div>
+            <textarea id="e-prize-map" placeholder='Dynamic Prize Map (Optional JSON)' rows="2" style="margin-top:10px; font-size:0.75rem;"></textarea>
+            <button class="btn-post" onclick="saveMatchEdit()">UPDATE MATCH</button>
+        </div>
+    </div>
+
+    <script>
+        // --- THEMES & LOCAL STORAGE INITIALIZATION ---
+        const themeList = [
+            { id: "DEFAULT_THEME", name: "DEFAULT THEME", icon: "💻", color: "#00d2ff" },
+            { id: "FIRE_THEME", name: "FIRE THEME", icon: "🔥", color: "#ff4500" },
+            { id: "WATER_THEME", name: "WATER THEME", icon: "🌊", color: "#1ca3ec" },
+            { id: "GOLD_THEME", name: "GOLD THEME", icon: "🟡", color: "#ffd700" },
+            { id: "NEON_CYBER_THEME", name: "NEON CYBER", icon: "⚡", color: "#00ffcc" },
+            { id: "DARK_ULTRA_THEME", name: "DARK ULTRA", icon: "🌑", color: "#888888" },
+            { id: "ICE_THEME", name: "ICE THEME", icon: "❄️", color: "#00ffff" },
+            { id: "BLOOD_RED_THEME", name: "BLOOD RED", icon: "❤️", color: "#ff0000" },
+            { id: "DRAGON_THEME", name: "DRAGON THEME", icon: "🐉", color: "#32cd32" },
+            { id: "SPACE_GALAXY_THEME", name: "SPACE GALAXY", icon: "🌌", color: "#8a2be2" },
+            { id: "LIGHT_BLUE_OCEAN_THEME", name: "LIGHT BLUE OCEAN", icon: "💧", color: "#87ceeb" },
+            { id: "PURPLE_VORTEX_THEME", name: "PURPLE VORTEX", icon: "🟣", color: "#9370db" },
+            { id: "GREEN_NATURE_THEME", name: "GREEN NATURE", icon: "🌿", color: "#228b22" },
+            { id: "STEEL_METAL_THEME", name: "STEEL METAL", icon: "⚙️", color: "#a9a9a9" },
+            { id: "LIGHTNING_ELECTRIC_THEME", name: "LIGHTNING ELECTRIC", icon: "⚡", color: "#ffff00" },
+            { id: "ROYAL_BLACK_GOLD_THEME", name: "ROYAL BLACK GOLD", icon: "👑", color: "#daa520" }
+        ];
+
+        let activeAppThemeId = localStorage.getItem('adminActiveTheme') || "DEFAULT_THEME";
+
+        function applyThemeToDOM(theme){
+            if(!theme) return;
+            localStorage.setItem('adminActiveTheme', theme.id);
+            activeAppThemeId = theme.id;
+            document.body.className = theme.id === "DEFAULT_THEME" ? "default-theme" : theme.id;
+            document.documentElement.style.setProperty('--primary', theme.color);
+            
+            const displaySpan = document.getElementById('current-active-theme-display');
+            if(displaySpan) {
+                displaySpan.innerHTML = `<i class="fa-solid fa-palette"></i> Active: ${theme.name}`;
+                displaySpan.style.background = theme.color;
+                displaySpan.style.color = (theme.id === "DEFAULT_THEME" || theme.id === "LIGHTNING_ELECTRIC_THEME" || theme.id === "GOLD_THEME") ? "#000" : "#fff";
+            }
+        }
+
+        function loadLocalTheme() {
+            const tObj = themeList.find(t => t.id === activeAppThemeId) || themeList[0];
+            applyThemeToDOM(tObj);
+        }
+        loadLocalTheme();
+
+        // --- FIREBASE CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVWi_a4KvS7zHOlq4d4ighCWhfC9-V0lo",
+            authDomain: "tournament-app-deba0.firebaseapp.com",
+            databaseURL: "https://tournament-app-deba0-default-rtdb.firebaseio.com",
+            projectId: "tournament-app-deba0",
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        // --- FIREBASE ANONYMOUS AUTHENTICATION ---
+        const auth = firebase.auth();
+        auth.onAuthStateChanged(user => {
+            if (!user) {
+                auth.signInAnonymously().catch(error => {
+                    console.error("Firebase Anonymous Auth Error:", error.message);
+                });
+            } else {
+                console.log("Admin Authenticated with UID:", user.uid);
+            }
+        });
+
+        const db = firebase.database();
+        
+        let allUsersMap = {};
+        let rulesExistData = false;
+        let currentParticipantsMap = {}; 
+
+        // ================= NAVIGATION SYSTEM =================
+        function openSection(secId) {
+            document.getElementById('dashboard-menu').style.display = 'none';
+            const sections = document.querySelectorAll('.feature-section');
+            sections.forEach(s => {
+                if(s.id !== 'dashboard-menu') s.style.display = 'none';
+            });
+            document.getElementById(secId).style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        function goHome() {
+            const sections = document.querySelectorAll('.feature-section');
+            sections.forEach(s => s.style.display = 'none');
+            document.getElementById('dashboard-menu').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        // ================= PIN LOCK SYSTEM =================
+        let enteredPin = "";
+        const DEFAULT_PIN = "123456";
+
+        function updatePinDisplay() {
+            for(let i=1; i<=6; i++) {
+                const dot = document.getElementById('dot-'+i);
+                if(i <= enteredPin.length) {
+                    dot.innerText = "●";
+                } else {
+                    dot.innerText = "○";
+                }
+            }
+        }
+
+        function addPin(num) {
+            if(enteredPin.length < 6) {
+                enteredPin += num;
+                updatePinDisplay();
+            }
+        }
+
+        function clearPin() {
+            enteredPin = enteredPin.slice(0, -1);
+            updatePinDisplay();
+        }
+
+        // UPDATED: Now checks PIN from Firebase instead of LocalStorage
+        function submitPin() {
+            if(enteredPin.length === 6) {
+                db.ref('appSettings/adminPin').once('value').then(snap => {
+                    const actualPin = snap.val() || DEFAULT_PIN;
+                    if(enteredPin === actualPin) {
+                        document.getElementById('pin-auth').style.display = 'none';
+                        document.getElementById('app-container').style.display = 'block';
+                        loadAppData(); 
+                    } else {
+                        alert("Incorrect PIN! Access Denied.");
+                        enteredPin = "";
+                        updatePinDisplay();
+                    }
+                }).catch(err => {
+                    alert("Error verifying PIN: " + err.message);
+                });
+            }
+        }
+
+        function logout() {
+            document.getElementById('app-container').style.display = 'none';
+            document.getElementById('pin-auth').style.display = 'flex';
+            enteredPin = "";
+            updatePinDisplay();
+            goHome(); 
+        }
+
+        // UPDATED: Now saves PIN to Firebase instead of LocalStorage
+        function changeLocalPin() {
+            const oldP = document.getElementById('cp-old').value;
+            const newP = document.getElementById('cp-new').value;
+            const confP = document.getElementById('cp-conf').value;
+
+            db.ref('appSettings/adminPin').once('value').then(snap => {
+                const actualPin = snap.val() || DEFAULT_PIN;
+                
+                if(oldP !== actualPin) return alert("Current PIN is incorrect!");
+                if(newP.length !== 6) return alert("New PIN must be exactly 6 digits!");
+                if(newP !== confP) return alert("New PINs do not match!");
+
+                db.ref('appSettings/adminPin').set(newP).then(() => {
+                    alert("Security PIN changed successfully! Please login with new PIN next time.");
+                    document.getElementById('cp-old').value = "";
+                    document.getElementById('cp-new').value = "";
+                    document.getElementById('cp-conf').value = "";
+                }).catch(err => {
+                    alert("Failed to update PIN: " + err.message);
+                });
+            });
+        }
+
+        // ================= CORE APP LOGIC =================
+        function escapeHTML(str) {
+            return (str || '').toString().replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        function loadAppData() {
+            loadThemes();
+            loadAllRules();
+            listenForSequentialUIDs();
+            loadDepositRequests();
+            loadWithdrawRequests();
+            loadCategories();
+            loadSliders();
+            loadAppSettings();
+            loadNotificationsList(); // ADDED to load notification list
+
+            db.ref('users').on('value', snap => {
+                allUsersMap = snap.val() || {};
+                renderUsers();
+            }, err => {
+                const userBody = document.getElementById('user-rows');
+                if(userBody) userBody.innerHTML = `<tr><td colspan='7' style='text-align:center; color: var(--accent);'>Error loading users: ${err.message}</td></tr>`;
+            });
+
+            db.ref('matches').on('value', snap => {
+                const mDiv = document.getElementById('live-matches');
+                const roomSelect = document.getElementById('room-match-select');
+                const resultSelect = document.getElementById('result-match-select');
+                const notifSelect = document.getElementById('notif-m-select');
+                
+                mDiv.innerHTML = "";
+                roomSelect.innerHTML = '<option value="">-- Select Active Match --</option>';
+                resultSelect.innerHTML = '<option value="">-- Select Match --</option>';
+                notifSelect.innerHTML = '<option value="">-- Select Match --</option>';
+
+                snap.forEach(child => {
+                    const m = child.val();
+                    const mKey = child.key;
+                    
+                    const safeTitle = escapeHTML(m.title || m.mode);
+                    const safeMatchNo = escapeHTML(m.matchNumber);
+                    const joinedCount = m.participants ? Object.keys(m.participants).length : (m.joined || 0);
+                    const totalSlots = m.totalSlots || 0;
+                    
+                    const opt = `<option value="${mKey}">#${safeMatchNo} - ${safeTitle}</option>`;
+                    roomSelect.innerHTML += opt;
+                    resultSelect.innerHTML += opt;
+                    notifSelect.innerHTML += opt;
+
+                    mDiv.innerHTML += `
+                        <div class="match-item">
+                            <span style="color:var(--primary)">#${safeMatchNo}</span> | ${safeTitle} | Time: ${m.startTime ? new Date(m.startTime).toLocaleString() : 'N/A'}<br>
+                            <span style="font-size:0.7rem; color:var(--info);">Joined: ${joinedCount} / ${totalSlots}</span>
+                            <span style="font-size:0.7rem; color:${m.status === 'cancelled' ? 'var(--accent)' : 'var(--success)'}; margin-left:10px; font-weight:bold;">Status: ${(m.status || 'ongoing').toUpperCase()}</span>
+                            
+                            <div class="match-item-controls">
+                                <button class="btn-info btn-sm" onclick="populateQuickRoom('${mKey}')">ROOM</button>
+                                <button class="btn-success btn-sm" onclick="openEditModal('${mKey}')">EDIT</button>
+                                <button class="btn-warning btn-sm" onclick="cancelAndRefundMatch('${mKey}')">CANCEL & REFUND</button>
+                                <button class="btn-ban btn-sm" onclick="delNode('matches/${mKey}')">DELETE</button>
+                            </div>
+                        </div>`;
+                });
+            });
+            
+            cleanupResults();
+        }
+
+        // --- APP SETTINGS & FORCE UPDATE ---
+        function triggerForceUpdate() {
+            if (confirm("Are you sure you want to FORCE UPDATE all connected users? This will reload their apps.")) {
+                db.ref("appConfig/version").once('value', snap => {
+                    let currentVer = snap.val() || "1.0.0";
+                    let parts = currentVer.split('.');
+                    parts[parts.length - 1] = parseInt(parts[parts.length - 1] || 0) + 1;
+                    let newVer = parts.join('.');
+                    db.ref("appConfig/version").set(newVer).then(() => {
+                        alert("Force Update Triggered! Users will now be reloaded. New Version: " + newVer);
+                    });
+                });
+            }
+        }
+
+        function loadAppSettings() {
+            db.ref('appConfig').on('value', snap => {
+                if(snap.exists()){
+                    const data = snap.val();
+                    if(data.youtubeLink) document.getElementById('app-yt-link').value = data.youtubeLink;
+                }
+            });
+        }
+
+        function saveAppConfigs() {
+            const ytLink = document.getElementById('app-yt-link').value.trim();
+            db.ref('appConfig').update({ youtubeLink: ytLink }).then(()=>{
+                alert("Settings Saved Successfully!");
+            });
+        }
+
+        // --- CATEGORIES LOGIC ---
+        function loadCategories() {
+            db.ref('categories').on('value', snap => {
+                const list = document.getElementById('category-list');
+                list.innerHTML = "";
+                if(!snap.exists()) { list.innerHTML = "<p style='text-align:center;font-size:0.8rem;'>No Categories Found.</p>"; return;}
+                
+                snap.forEach(child => {
+                    const c = child.val();
+                    list.innerHTML += `
+                        <div class="list-item">
+                            <div>
+                                <strong style="color:var(--primary);">${escapeHTML(c.title)}</strong><br>
+                                <a href="${escapeHTML(c.image)}" target="_blank" style="color:#aaa; font-size:0.6rem;">[View Image]</a>
+                            </div>
+                            <button class="btn-ban btn-sm" onclick="delNode('categories/${child.key}')">DELETE</button>
+                        </div>`;
+                });
+            });
+        }
+
+        function addCategory() {
+            const title = document.getElementById('cat-title').value.trim();
+            const img = document.getElementById('cat-img').value.trim();
+            if(!title || !img) return alert("Fill all fields");
+            
+            db.ref('categories').push({ title: title, image: img }).then(()=>{
+                document.getElementById('cat-title').value = "";
+                document.getElementById('cat-img').value = "";
+                alert("Category Added!");
+            });
+        }
+
+        // --- SLIDERS LOGIC ---
+        function loadSliders() {
+            db.ref('sliders').on('value', snap => {
+                const list = document.getElementById('slider-list');
+                list.innerHTML = "";
+                if(!snap.exists()) { list.innerHTML = "<p style='text-align:center;font-size:0.8rem;'>No Sliders Found.</p>"; return;}
+                
+                snap.forEach(child => {
+                    const s = child.val();
+                    list.innerHTML += `
+                        <div class="list-item">
+                            <div>
+                                <img src="${escapeHTML(s.image)}" style="height:30px; border-radius:4px; margin-right:10px; vertical-align:middle;">
+                                <a href="${escapeHTML(s.link || '#')}" target="_blank" style="color:#aaa; font-size:0.6rem;">${s.link ? 'Has Link' : 'No Link'}</a>
+                            </div>
+                            <button class="btn-ban btn-sm" onclick="delNode('sliders/${child.key}')">DELETE</button>
+                        </div>`;
+                });
+            });
+        }
+
+        function addSlider() {
+            const img = document.getElementById('slider-img').value.trim();
+            const link = document.getElementById('slider-link').value.trim();
+            if(!img) return alert("Image URL is required");
+            
+            db.ref('sliders').push({ image: img, link: link }).then(()=>{
+                document.getElementById('slider-img').value = "";
+                document.getElementById('slider-link').value = "";
+                alert("Slider Added!");
+            });
+        }
+
+        // --- WITHDRAWALS LOGIC ---
+        function loadWithdrawRequests() {
+            db.ref('withdrawals').on('value', snap => {
+                const wBody = document.getElementById('withdraw-list'); 
+                if (!wBody) return;
+                wBody.innerHTML = "";
+                
+                if (!snap.exists() || !snap.hasChildren()) {
+                    wBody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>No withdrawal requests found.</td></tr>";
+                    return;
+                }
+
+                snap.forEach(child => {
+                    const w = child.val();
+                    const wKey = child.key;
+                    
+                    const safeUsername = escapeHTML(w.username || 'Unknown');
+                    const safeDetails = escapeHTML(w.details || w.number || 'N/A');
+                    const safeMethod = escapeHTML(w.method || 'N/A');
+                    const dateStr = w.time ? new Date(w.time).toLocaleString() : 'N/A';
+                    
+                    let statusBadge = '';
+                    let actionButtons = '';
+                    
+                    if(w.status === 'pending' || !w.status) {
+                        statusBadge = '<span style="background:var(--warning); color:#020c1b; padding:4px 8px; border-radius:4px; font-size:0.6rem; font-weight:bold;">PENDING</span>';
+                        actionButtons = `<button class="btn-sm btn-success" onclick="approveWithdraw('${wKey}')"><i class="fa-solid fa-check"></i> APPROVE</button>
+                                         <button class="btn-sm btn-warning" onclick="rejectWithdraw('${wKey}', '${w.uid}', ${w.amount})"><i class="fa-solid fa-xmark"></i> REJECT</button>`;
+                    } else if(w.status === 'approved') {
+                        statusBadge = '<span style="background:var(--success); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.6rem; font-weight:bold;">APPROVED</span>';
+                    } else if(w.status === 'rejected') {
+                        statusBadge = '<span style="background:var(--accent); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.6rem; font-weight:bold;">REJECTED</span>';
+                    }
+
+                    actionButtons += `<button class="btn-sm" style="background:#6c757d; color:white;" onclick="delNode('withdrawals/${wKey}')"><i class="fa-solid fa-trash"></i> DELETE</button>`;
+
+                    wBody.innerHTML += `<tr><td>${safeUsername}<br><span style="font-size:0.65rem; opacity:0.7;">UID: ${escapeHTML(w.uid)}</span></td>
+                                          <td style="color:var(--accent); font-weight:bold;">৳ ${w.amount}</td>
+                                          <td>${safeMethod}<br><span style="font-size:0.65rem; color:var(--primary);">${safeDetails}</span></td>
+                                          <td style="font-size:0.7rem;">${dateStr}</td><td>${statusBadge}</td>
+                                          <td style="display:flex; flex-wrap:wrap; gap:3px;">${actionButtons}</td></tr>`;
+                });
+            });
+        }
+
+        function approveWithdraw(id) {
+            if(!confirm("Approve this withdrawal? This marks the payment as sent.")) return;
+            db.ref('withdrawals/'+id).update({status: 'approved'}).then(()=>alert("Withdrawal Approved"));
+        }
+
+        function rejectWithdraw(id, uid, amount) {
+            if(!confirm(`Reject this withdrawal? ${amount} will be refunded to user winning balance.`)) return;
+            db.ref('withdrawals/'+id).update({status: 'rejected'}).then(() => {
+                db.ref(`users/${uid}/winning_balance`).transaction((current) => (current||0) + Number(amount));
+                alert("Withdrawal Rejected and amount refunded.");
+            });
+        }
+
+        function cancelAndRefundMatch(matchId) {
+            if (!confirm("⚠️ WARNING: Are you sure you want to CANCEL this match and REFUND all joined players?")) return;
+
+            db.ref('matches/' + matchId).once('value').then(snap => {
+                const m = snap.val();
+                if (!m) return alert("Match not found.");
+                if (m.status === 'cancelled') return alert("Match is already cancelled.");
+
+                const entryFee = parseFloat(m.entryFee) || 0;
+                const participants = m.participants || {};
+                let promises = [];
+
+                promises.push(db.ref('matches/' + matchId).update({ status: 'cancelled' }));
+
+                if (entryFee > 0 && Object.keys(participants).length > 0) {
+                    for (const uid in participants) {
+                        const p = db.ref(`users/${uid}/available_balance`).transaction(currentBal => {
+                            return (currentBal || 0) + entryFee;
+                        }).then(res => {
+                            if (res.committed) {
+                                return db.ref('transactions').push({ uid: uid, amount: entryFee, type: 'refund', matchId: matchId, time: Date.now() });
+                            }
+                        });
+                        promises.push(p);
+                    }
+                }
+
+                promises.push(db.ref(`notifications/match/${matchId}`).push({
+                    matchId: matchId, title: "Match Cancelled", message: `Match #${m.matchNumber} has been cancelled. Entry fee has been refunded.`, time: Date.now()
+                }));
+
+                Promise.all(promises).then(() => alert("✅ Match cancelled and refunds processed.")).catch(e => alert("❌ Error: " + e.message));
+            });
+        }
+
+        function listenForSequentialUIDs() {
+            db.ref('users').on('child_added', snap => {
+                const user = snap.val();
+                if (!user.uid && !user.uidNumber) {
+                    db.ref('meta/uidCounter').transaction(current => {
+                        return (current || 10000000) + 1;
+                    }, (error, committed, snapshot) => {
+                        if (committed) {
+                            const newUID = snapshot.val();
+                            db.ref('users/' + snap.key).update({ uid: newUID, uidNumber: newUID });
+                        }
+                    });
+                }
+            });
+        }
+
+        function loadAllRules() {
+            db.ref('rules').once('value', snap => {
+                const data = snap.val() || {};
+                rulesExistData = snap.exists();
+                
+                const safeExtract = (keyName) => {
+                    if(data[keyName] && data[keyName].text) return data[keyName].text;
+                    if(data[keyName] && typeof data[keyName] === 'string') return data[keyName];
+                    return "";
+                };
+
+                document.getElementById('rule_BR_MODE').value = safeExtract("BR SOLO");
+                document.getElementById('rule_BR_SQUAD').value = safeExtract("BR SQUAD");
+                document.getElementById('rule_BR_SURVIVAL').value = safeExtract("BR SURVIVAL");
+                document.getElementById('rule_CS_MODE').value = safeExtract("CS");
+                document.getElementById('rule_LONE_WOLF').value = safeExtract("LONE WOLF");
+                document.getElementById('rule_FREE_MATCH').value = safeExtract("FREE MATCH");
+
+                setRulesReadonly(true);
+                document.getElementById('btn-edit-rules').style.display = 'block';
+                document.getElementById('btn-save-rules').style.display = 'none';
+            });
+        }
+
+        function toggleEditRules() {
+            setRulesReadonly(false);
+            document.getElementById('btn-edit-rules').style.display = 'none';
+            document.getElementById('btn-save-rules').style.display = 'block';
+        }
+
+        function setRulesReadonly(status) {
+            const textareas = document.querySelectorAll('.rule-textarea');
+            textareas.forEach(ta => ta.readOnly = status);
+        }
+
+        function saveAllRules() {
+            const btn = document.getElementById('btn-save-rules');
+            btn.innerText = "SAVING...";
+            btn.disabled = true;
+
+            const rulesData = {
+                "BR SOLO": { text: document.getElementById('rule_BR_MODE').value.trim(), updatedAt: Date.now() },
+                "BR SQUAD": { text: document.getElementById('rule_BR_SQUAD').value.trim(), updatedAt: Date.now() },
+                "BR SURVIVAL": { text: document.getElementById('rule_BR_SURVIVAL').value.trim(), updatedAt: Date.now() },
+                "CS": { text: document.getElementById('rule_CS_MODE').value.trim(), updatedAt: Date.now() },
+                "LONE WOLF": { text: document.getElementById('rule_LONE_WOLF').value.trim(), updatedAt: Date.now() },
+                "FREE MATCH": { text: document.getElementById('rule_FREE_MATCH').value.trim(), updatedAt: Date.now() }
+            };
+
+            db.ref('rules').update(rulesData).then(() => {
+                alert("Rules Saved!");
+                rulesExistData = true;
+                btn.innerText = "SAVE CHANGES";
+                btn.disabled = false;
+                setRulesReadonly(true);
+                document.getElementById('btn-edit-rules').style.display = 'block';
+                document.getElementById('btn-save-rules').style.display = 'none';
+            }).catch(err => {
+                alert("Failed: " + err.message);
+                btn.innerText = "SAVE CHANGES";
+                btn.disabled = false;
+            });
+        }
+
+        function renderUsers() {
+            const filter = document.getElementById('user-filter').value;
+            const searchInput = document.getElementById('user-search');
+            const searchQuery = searchInput ? searchInput.value.toLowerCase() : "";
+            const userBody = document.getElementById('user-rows');
+            
+            if (!userBody) return;
+            userBody.innerHTML = "";
+            
+            const userKeys = Object.keys(allUsersMap);
+            
+            if (userKeys.length === 0) {
+                userBody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>No Users Found.</td></tr>";
+                return;
+            }
+
+            let renderedCount = 0;
+            
+            userKeys.forEach(key => {
+                const u = allUsersMap[key];
+                if (!u) return;
+
+                const avail = u.availableBalance || u.available_balance || 0;
+                const win = u.winningBalance || u.winning_balance || 0;
+                const refs = u.referralCount || 0;
+                const isBanned = u.banned === true;
+                
+                if(filter === 'active' && isBanned) return;
+                if(filter === 'banned' && !isBanned) return;
+                
+                const safeUsername = escapeHTML(u.username || 'Unknown');
+                const safeEmail = escapeHTML(u.email || 'N/A');
+                const safeReason = escapeHTML(u.banReason || '');
+                const displayUid = escapeHTML(u.uidNumber || u.uid || key);
+
+                if (searchQuery) {
+                    const matchName = safeUsername.toLowerCase().includes(searchQuery);
+                    const matchEmail = safeEmail.toLowerCase().includes(searchQuery);
+                    const matchUid = displayUid.toLowerCase().includes(searchQuery);
+                    if (!matchName && !matchEmail && !matchUid) return; 
+                }
+                
+                renderedCount++;
+
+                const statusBadge = isBanned ? 
+                    '<span style="background:var(--accent); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.6rem; font-weight:bold;">BANNED</span>' : 
+                    '<span style="background:var(--success); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.6rem; font-weight:bold;">ACTIVE</span>';
+                
+                const banControl = isBanned ? 
+                    `<button class="btn-sm" style="background:#6c757d; color:white;" onclick="unbanUser('${key}')"><i class="fa-solid fa-unlock"></i> UNBAN</button>` : 
+                    `<button class="btn-sm btn-ban" onclick="banUser('${key}')"><i class="fa-solid fa-ban"></i> BAN</button>`;
+
+                userBody.innerHTML += `
+                    <tr>
+                        <td>
+                            ${safeUsername}<br>
+                            <span style="font-size:0.65rem; color:var(--accent);">${u.banReason ? 'Reason: ' + safeReason : ''}</span>
+                        </td>
+                        <td style="font-size:0.75rem; font-family:monospace; font-weight:bold; color:var(--primary);">${displayUid}</td>
+                        <td>${safeEmail}</td>
+                        <td><span style="color:var(--success)">${avail}</span> / <span style="color:var(--warning)">${win}</span></td>
+                        <td>${refs}</td>
+                        <td>${statusBadge}</td>
+                        <td style="display:flex; flex-wrap:wrap; gap:3px;">
+                            <button class="btn-sm btn-success" onclick="manageBalance('${key}', 'add')">+ BAL</button>
+                            <button class="btn-sm btn-warning" onclick="manageBalance('${key}', 'deduct')">- BAL</button>
+                            ${banControl}
+                        </td>
+                    </tr>`;
+            });
+
+            if (renderedCount === 0) {
+                userBody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>No users match your criteria.</td></tr>";
+            }
+        }
+
+        function forceRefreshUsers() {
+            const userBody = document.getElementById('user-rows');
+            userBody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>Loading users...</td></tr>";
+            db.ref('users').once('value').then(snap => {
+                allUsersMap = snap.val() || {};
+                renderUsers();
+            }).catch(err => {
+                userBody.innerHTML = `<tr><td colspan='7' style='text-align:center; color: var(--accent);'>Error loading users: ${err.message}</td></tr>`;
+            });
+        }
+
+        function banUser(uid) {
+            const reason = prompt("Enter reason for banning this user:");
+            if (reason === null) return;
+            db.ref('users/' + uid).update({ banned: true, banReason: reason.trim() || "Violation of rules", bannedAt: Date.now() })
+            .then(() => alert("User successfully banned."))
+            .catch(err => alert("Failed to ban user: " + err.message));
+        }
+
+        function unbanUser(uid) {
+            if (!confirm("Are you sure you want to UNBAN this user?")) return;
+            db.ref('users/' + uid).update({ banned: false, banReason: null, bannedAt: null })
+            .then(() => alert("User successfully unbanned."))
+            .catch(err => alert("Failed to unban user: " + err.message));
+        }
+
+        function manageBalance(uid, action) {
+            const type = prompt("Type '1' for Available Balance, '2' for Winning Balance");
+            if(type !== '1' && type !== '2') return alert("Cancelled.");
+            
+            const amount = parseFloat(prompt(`Enter amount to ${action}:`));
+            if(isNaN(amount) || amount <= 0) return alert("Invalid amount.");
+
+            const field = type === '1' ? 'available_balance' : 'winning_balance';
+            
+            db.ref(`users/${uid}/${field}`).transaction((currentBal) => {
+                let current = currentBal || 0;
+                let newBal = action === 'add' ? current + amount : current - amount;
+                return newBal < 0 ? 0 : newBal;
+            }, (error, committed) => {
+                if (error) alert("Failed: " + error.message);
+                else if (committed) {
+                    db.ref('transactions').push({ uid: uid, amount: amount, type: action === 'add' ? 'admin_add' : 'admin_deduct', balanceType: field, time: Date.now() });
+                    alert("Balance Updated!");
+                }
+            });
+        }
+
+        function postMatch() {
+            const timeVal = document.getElementById('m-time').value;
+            const startTime = timeVal ? new Date(timeVal).getTime() : 0;
+            
+            let dynamicPrizeMap = null;
+            try {
+                let pmVal = document.getElementById('m-prize-map').value.trim();
+                if(pmVal) dynamicPrizeMap = JSON.parse(pmVal);
+            } catch(e) { return alert("Invalid JSON format in Dynamic Prize Map."); }
+
+            const data = {
+                title: document.getElementById('m-title').value.trim(),
+                matchNumber: document.getElementById('m-no').value.trim(),
+                type: document.getElementById('m-mode').value,
+                map: document.getElementById('m-map').value.trim(),
+                startTime: startTime,
+                entryFee: Math.max(0, parseFloat(document.getElementById('m-entry').value) || 0),
+                perKill: Math.max(0, parseFloat(document.getElementById('m-kill').value) || 0),
+                totalPrize: Math.max(0, parseFloat(document.getElementById('m-total-prize').value) || 0),
+                totalSlots: Math.max(0, parseInt(document.getElementById('m-slots').value) || 0),
+                prizeMap: dynamicPrizeMap, 
+                status: "ongoing",
+                createdAt: Date.now()
+            };
+            
+            if(!data.matchNumber || !data.title) return alert("Match Title and Number Required!");
+            if(!startTime) return alert("Please set a valid Match Time.");
+
+            db.ref('matches').push(data).then(() => {
+                alert("Match Published!");
+                document.getElementById('m-title').value = "";
+                document.getElementById('m-no').value = "";
+                document.getElementById('m-time').value = "";
+                document.getElementById('m-prize-map').value = "";
+            });
+        }
+
+        function openEditModal(matchId) {
+            db.ref('matches/' + matchId).once('value', snap => {
+                const m = snap.val();
+                if(!m) return;
+                
+                document.getElementById('e-id').value = matchId;
+                document.getElementById('e-title').value = m.title || '';
+                document.getElementById('e-no').value = m.matchNumber || '';
+                document.getElementById('e-mode').value = m.type || 'BR SOLO';
+                document.getElementById('e-map').value = m.map || '';
+                
+                if(m.startTime) {
+                    const tzOffset = (new Date()).getTimezoneOffset() * 60000;
+                    document.getElementById('e-time').value = (new Date(m.startTime - tzOffset)).toISOString().slice(0, 16);
+                }
+
+                document.getElementById('e-entry').value = m.entryFee || 0;
+                document.getElementById('e-kill').value = m.perKill || 0;
+                document.getElementById('e-total-prize').value = m.totalPrize || 0;
+                document.getElementById('e-slots').value = m.totalSlots || 0;
+                document.getElementById('e-prize-map').value = m.prizeMap ? JSON.stringify(m.prizeMap) : '';
+                
+                document.getElementById('editModal').style.display = 'flex';
+            });
+        }
+
+        function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+
+        function saveMatchEdit() {
+            const matchId = document.getElementById('e-id').value;
+            const timeVal = document.getElementById('e-time').value;
+            
+            let dynamicPrizeMap = null;
+            try {
+                let pmVal = document.getElementById('e-prize-map').value.trim();
+                if(pmVal) dynamicPrizeMap = JSON.parse(pmVal);
+            } catch(e) { return alert("Invalid JSON in Prize Map!"); }
+
+            const updates = {
+                title: document.getElementById('e-title').value.trim(),
+                matchNumber: document.getElementById('e-no').value.trim(),
+                type: document.getElementById('e-mode').value,
+                map: document.getElementById('e-map').value.trim(),
+                startTime: timeVal ? new Date(timeVal).getTime() : 0,
+                entryFee: Math.max(0, parseFloat(document.getElementById('e-entry').value) || 0),
+                perKill: Math.max(0, parseFloat(document.getElementById('e-kill').value) || 0),
+                totalPrize: Math.max(0, parseFloat(document.getElementById('e-total-prize').value) || 0),
+                totalSlots: Math.max(0, parseInt(document.getElementById('e-slots').value) || 0),
+                prizeMap: dynamicPrizeMap 
+            };
+            
+            db.ref('matches/' + matchId).update(updates).then(() => {
+                alert("Match Updated!");
+                closeEditModal();
+            });
+        }
+
+        function populateQuickRoom(matchId) {
+            openSection('sec-roominfo');
+            document.getElementById('room-match-select').value = matchId;
+            document.getElementById('admin-room-id').focus();
+        }
+
+        function updateRoomInfo() {
+            const matchId = document.getElementById('room-match-select').value;
+            const rId = document.getElementById('admin-room-id').value.trim();
+            const rPass = document.getElementById('admin-room-pass').value.trim();
+
+            if(!matchId || !rId || !rPass) return alert("Fill all room fields!");
+
+            db.ref('matches/' + matchId + '/room').update({ roomId: rId, roomPass: rPass }).then(() => {
+                db.ref(`notifications/match/${matchId}`).push({ matchId: matchId, roomId: rId, roomPassword: rPass, message: `Room details added! ID: ${rId}`, time: Date.now() });
+                alert("Room Published & Notification Sent!");
+                document.getElementById('admin-room-id').value = "";
+                document.getElementById('admin-room-pass').value = "";
+            });
+        }
+
+        function sendGlobalNotification() {
+            const title = document.getElementById('notif-g-title').value.trim();
+            const msg = document.getElementById('notif-g-msg').value.trim();
+            if(!title || !msg) return alert("Fill title and message!");
+
+            db.ref('notifications/global').push({ title: title, message: msg, time: Date.now() }).then(() => {
+                alert("Global Notification Sent!");
+                document.getElementById('notif-g-title').value = "";
+                document.getElementById('notif-g-msg').value = "";
+            });
+        }
+
+        function sendMatchNotificationManual() {
+            const matchId = document.getElementById('notif-m-select').value;
+            const msg = document.getElementById('notif-m-msg').value.trim();
+            if(!matchId || !msg) return alert("Select match and write message!");
+            
+            db.ref(`matches/${matchId}/room`).once('value', snap => {
+                const room = snap.val() || {};
+                db.ref(`notifications/match/${matchId}`).push({ matchId: matchId, roomId: room.roomId||"", roomPassword: room.roomPass||"", message: msg, time: Date.now() });
+                alert("Match Notification Sent!");
+                document.getElementById('notif-m-msg').value = "";
+            });
+        }
+
+        // ADDED: Logic to load and display all notifications
+        function loadNotificationsList() {
+            // Global Notifications
+            db.ref('notifications/global').on('value', snap => {
+                const list = document.getElementById('list-notif-global');
+                list.innerHTML = "";
+                if(!snap.exists() || !snap.hasChildren()) { 
+                    list.innerHTML = "<p style='font-size:0.75rem; color:#aaa;'>No active global notifications.</p>"; 
+                    return; 
+                }
+                snap.forEach(child => {
+                    const n = child.val();
+                    const dateStr = n.time ? new Date(n.time).toLocaleString() : 'N/A';
+                    list.innerHTML += `
+                        <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:5px;">
+                            <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+                                <strong style="color:var(--primary); font-size:0.8rem;">${escapeHTML(n.title || 'Notification')}</strong>
+                                <button class="btn-ban btn-sm" onclick="delNode('notifications/global/${child.key}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                            <span style="font-size:0.75rem; color:#fff;">${escapeHTML(n.message)}</span>
+                            <span style="font-size:0.6rem; color:#888;">${dateStr}</span>
+                        </div>`;
+                });
+            });
+
+            // Match Specific Notifications
+            db.ref('notifications/match').on('value', snap => {
+                const list = document.getElementById('list-notif-match');
+                list.innerHTML = "";
+                if(!snap.exists() || !snap.hasChildren()) { 
+                    list.innerHTML = "<p style='font-size:0.75rem; color:#aaa;'>No active match notifications.</p>"; 
+                    return; 
+                }
+                snap.forEach(childMatch => {
+                    childMatch.forEach(childNotif => {
+                        const n = childNotif.val();
+                        const dateStr = n.time ? new Date(n.time).toLocaleString() : 'N/A';
+                        list.innerHTML += `
+                            <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:5px;">
+                                <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+                                    <strong style="color:var(--primary); font-size:0.8rem;">Match #${escapeHTML(n.matchId)}</strong>
+                                    <button class="btn-ban btn-sm" onclick="delNode('notifications/match/${childMatch.key}/${childNotif.key}')"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                                <span style="font-size:0.75rem; color:#fff;">${escapeHTML(n.message)}</span>
+                                <span style="font-size:0.6rem; color:#888;">${dateStr}</span>
+                            </div>`;
+                    });
+                });
+            });
+        }
+
+        function loadMatchParticipants(matchId) {
+            const pList = document.getElementById('multi-result-list');
+            currentParticipantsMap = {};
+
+            if(!matchId) { pList.innerHTML = "<tr><td colspan='4' style='text-align:center;'>Select a match to view.</td></tr>"; return; }
+            pList.innerHTML = "<tr><td colspan='4' style='text-align:center;'>Loading...</td></tr>";
+
+            db.ref('matches/' + matchId).once('value', matchSnap => {
+                const matchData = matchSnap.val() || {};
+                const perKill = parseFloat(matchData.perKill) || 0;
+                const totalPrize = parseFloat(matchData.totalPrize) || 0;
+                const prizeMapStr = matchData.prizeMap ? JSON.stringify(matchData.prizeMap).replace(/"/g, '&quot;') : '{}';
+
+                db.ref('matches/' + matchId + '/participants').once('value', snap => {
+                    if(!snap.exists() || !snap.hasChildren()) { 
+                        pList.innerHTML = "<tr><td colspan='4' style='text-align:center;'>No participants yet.</td></tr>"; return; 
+                    }
+                    
+                    pList.innerHTML = "";
+                    snap.forEach(child => {
+                        const uid = child.key;
+                        const pData = child.val();
+                        currentParticipantsMap[uid] = pData.ign;
+                        const safeIgn = escapeHTML(pData.ign);
+                        
+                        const teamColorDisplay = pData.team_color 
+                            ? `<span style="display:inline-block; width:10px; height:10px; border-radius:50%; background-color:${escapeHTML(pData.team_color)}; margin-right:5px; border:1px solid rgba(255,255,255,0.5);"></span>` 
+                            : '';
+                        
+                        pList.innerHTML += `
+                            <tr>
+                                <td>${teamColorDisplay}<b>${safeIgn}</b><br><span style="font-size:0.6rem; opacity:0.6">${escapeHTML(uid).substring(0,8)}...</span></td>
+                                <td><input type="number" id="k_${uid}" placeholder="0" min="0" style="margin:0; padding:6px;" oninput="calcReward('${uid}', ${perKill}, ${totalPrize}, '${prizeMapStr}')"></td>
+                                <td><input type="number" id="p_${uid}" placeholder="0" min="1" style="margin:0; padding:6px;" oninput="calcReward('${uid}', ${perKill}, ${totalPrize}, '${prizeMapStr}')"></td>
+                                <td><input type="number" id="w_${uid}" placeholder="0" min="0" style="margin:0; padding:6px;"></td>
+                            </tr>`;
+                    });
+                });
+            });
+        }
+
+        function calcReward(uid, perKill, totalPrize, prizeMapStr) {
+            const kInput = document.getElementById(`k_${uid}`);
+            const pInput = document.getElementById(`p_${uid}`);
+            const wInput = document.getElementById(`w_${uid}`);
+            if(!kInput || !pInput || !wInput) return;
+
+            let kills = parseInt(kInput.value) || 0;
+            let pos = parseInt(pInput.value) || 0;
+            let reward = kills * perKill;
+
+            let prizeMap = {};
+            try { prizeMap = JSON.parse(prizeMapStr.replace(/&quot;/g, '"')); } catch(e) {}
+
+            if (pos > 0) {
+                if (prizeMap && prizeMap[pos]) reward += parseFloat(prizeMap[pos]);
+                else if (pos === 1) reward += totalPrize;
+            }
+            wInput.value = reward;
+        }
+
+        function submitAllResults() {
+            const matchId = document.getElementById('result-match-select').value;
+            if(!matchId) return alert("Select a Match first!");
+            if(Object.keys(currentParticipantsMap).length === 0) return alert("No participants to submit.");
+            if(!confirm("Are you sure you want to submit all these results? This will update user balances.")) return;
+
+            const btn = document.getElementById('btn-submit-results');
+            btn.innerText = "SUBMITTING...";
+            btn.disabled = true;
+            let promises = [];
+
+            for (const uid in currentParticipantsMap) {
+                const kInput = document.getElementById(`k_${uid}`);
+                const pInput = document.getElementById(`p_${uid}`);
+                const wInput = document.getElementById(`w_${uid}`);
+
+                if(kInput && pInput && wInput) {
+                    const kills = Math.max(0, parseInt(kInput.value) || 0);
+                    const pos = Math.max(0, parseInt(pInput.value) || 0);
+                    const winAmount = Math.max(0, parseFloat(wInput.value) || 0);
+
+                    if(kills > 0 || pos > 0 || winAmount > 0) {
+                        const resultData = { ign: currentParticipantsMap[uid], kills: kills, position: pos, winningAmount: winAmount };
+                        
+                        const p = db.ref(`matches/${matchId}/results/${uid}`).set(resultData).then(() => {
+                            if(winAmount > 0) {
+                                return db.ref(`users/${uid}/winning_balance`).transaction((currentWin) => (currentWin || 0) + winAmount)
+                                .then((res) => {
+                                    if(res.committed) return db.ref('transactions').push({ uid: uid, amount: winAmount, type: 'match_win', time: Date.now() });
+                                });
+                            }
+                        });
+                        promises.push(p);
+                    }
+                }
+            }
+
+            Promise.all(promises).then(() => {
+                db.ref(`matches/${matchId}/resultAddedAt`).set(Date.now());
+                alert("Results Submitted & Balances Updated!");
+                btn.innerText = "SUBMIT ALL RESULTS";
+                btn.disabled = false;
+                loadMatchParticipants(matchId);
+            }).catch(e => {
+                alert("Error: " + e.message);
+                btn.innerText = "SUBMIT ALL RESULTS";
+                btn.disabled = false;
+            });
+        }
+
+        function cleanupResults() {
+            const twelveHours = 12 * 60 * 60 * 1000;
+            const now = Date.now();
+            db.ref('matches').once('value', snap => {
+                snap.forEach(child => {
+                    const m = child.val();
+                    if(m.results && m.resultAddedAt && (now - m.resultAddedAt > twelveHours)) {
+                        db.ref(`matches/${child.key}/results`).remove();
+                        db.ref(`matches/${child.key}/resultAddedAt`).remove();
+                    }
+                });
+            });
+        }
+
+        function loadDepositRequests() {
+            db.ref('deposits').on('value', snap => {
+                const depBody = document.getElementById('deposit-list'); 
+                if (!depBody) return;
+                depBody.innerHTML = "";
+                
+                if (!snap.exists() || !snap.hasChildren()) {
+                    depBody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>No deposit requests found.</td></tr>";
+                    return;
+                }
+
+                snap.forEach(child => {
+                    const d = child.val();
+                    const dKey = child.key;
+                    
+                    const safeUsername = escapeHTML(d.username || 'Unknown');
+                    const safeMethod = escapeHTML(d.paymentMethod || 'N/A');
+                    const safeTxn = escapeHTML(d.transactionId || 'N/A');
+                    const dateStr = d.time ? new Date(d.time).toLocaleString() : 'N/A';
+                    
+                    let statusBadge = '';
+                    let actionButtons = '';
+                    
+                    if(d.status === 'pending' || !d.status) {
+                        statusBadge = '<span style="background:var(--warning); color:#020c1b; padding:4px 8px; border-radius:4px; font-size:0.6rem; font-weight:bold;">PENDING</span>';
+                        actionButtons = `<button class="btn-sm btn-success" onclick="approveDeposit('${dKey}', '${d.uid}', ${d.amount})"><i class="fa-solid fa-check"></i> APPROVE</button>
+                                         <button class="btn-sm btn-ban" onclick="rejectDeposit('${dKey}')"><i class="fa-solid fa-xmark"></i> REJECT</button>`;
+                    } else if(d.status === 'approved') {
+                        statusBadge = '<span style="background:var(--success); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.6rem; font-weight:bold;">APPROVED</span>';
+                    } else if(d.status === 'rejected') {
+                        statusBadge = '<span style="background:var(--accent); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.6rem; font-weight:bold;">REJECTED</span>';
+                    }
+
+                    actionButtons += `<button class="btn-sm" style="background:#6c757d; color:white;" onclick="delNode('deposits/${dKey}')"><i class="fa-solid fa-trash"></i> DELETE</button>`;
+
+                    depBody.innerHTML += `<tr><td>${safeUsername}<br><span style="font-size:0.65rem; opacity:0.7;">UID: ${escapeHTML(d.uid)}</span></td>
+                                          <td style="color:var(--success); font-weight:bold;">৳ ${d.amount}</td>
+                                          <td>${safeMethod}<br><span style="font-size:0.65rem; color:var(--primary);">${safeTxn}</span></td>
+                                          <td style="font-size:0.7rem;">${dateStr}</td><td>${statusBadge}</td>
+                                          <td style="display:flex; flex-wrap:wrap; gap:3px;">${actionButtons}</td></tr>`;
+                });
+            });
+        }
+
+        function approveDeposit(depositId, uid, amount) {
+            if(!confirm(`Approve this deposit and add ${amount} to user's balance?`)) return;
+            db.ref('deposits/' + depositId).update({ status: 'approved' }).then(() => {
+                db.ref(`users/${uid}/available_balance`).transaction((currentBal) => (currentBal || 0) + Number(amount), 
+                (error, committed) => {
+                    if (error) alert("Balance update failed: " + error.message);
+                    else if (committed) {
+                        db.ref('transactions').push({ uid: uid, amount: Number(amount), type: 'deposit_approved', depositId: depositId, time: Date.now() });
+                        alert("Deposit Approved!");
+                    }
+                });
+            });
+        }
+
+        function rejectDeposit(id) {
+            if(!confirm("Are you sure you want to REJECT this deposit?")) return;
+            db.ref('deposits/'+id).update({status: 'rejected'}).then(()=>alert("Deposit Rejected"));
+        }
+
+        // Handles deleting anything by path (Including your new notifications)
+        function delNode(path) { 
+            if(confirm("Confirm Delete?")) db.ref(path).remove().then(()=> alert("Deleted successfully.")); 
+        }
+
+        function loadThemes() {
+            const container = document.getElementById('theme-grid-container');
+            if(!container) return;
+            container.innerHTML = "";
+            
+            themeList.forEach(theme => {
+                const isActive = (activeAppThemeId === theme.id);
+                const applyBtnStyle = isActive ? "background:#6c757d; cursor:not-allowed; color:#fff;" : "background:var(--primary); color:#020c1b;";
+                const applyBtnText = isActive ? '<i class="fa-solid fa-check"></i> ACTIVE' : 'APPLY GLOBAL';
+                const applyBtnAction = isActive ? "" : `onclick="applyGlobalTheme('${theme.id}')"`;
+                const cardBorder = isActive ? `border-color: ${theme.color}; box-shadow: 0 0 10px ${theme.color}40;` : '';
+
+                container.innerHTML += `
+                    <div class="theme-card" style="${cardBorder}">
+                        <div class="theme-icon-display" style="color: ${theme.color};">${theme.icon}</div>
+                        <div class="theme-name">${theme.name}</div>
+                        <div style="display:flex; gap:5px; margin-top:10px;">
+                            <button class="btn-sm" style="flex:1; font-family:'Inter'; ${applyBtnStyle}" ${applyBtnAction}>${applyBtnText}</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function applyGlobalTheme(themeId) {
+            const themeObj = themeList.find(t => t.id === themeId);
+            if(themeObj) {
+                applyThemeToDOM(themeObj);
+                loadThemes(); 
+            }
+        }
+    </script>
+</body>
+</html>
