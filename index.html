@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TMF TOUR BD | PRO EDITION</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-messaging.js"></script>
+
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root { 
+    --primary: #00d2ff; 
+    --bg-dark: #020b18; 
+    --card-bg: rgba(10, 25, 47, 0.7);
+    --accent: #ff0055;
+    --success: #00ff41;
+    --warning: #ffcc00;
+    --grad: linear-gradient(-45deg, #020b18, #0b2141, #00d2ff, #020b18);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg-dark); color: #e6f1ff; font-family: 'Poppins', sans-serif; height: 100vh; overflow: hidden; }
+
+.live-bg { position: fixed; inset: 0; z-index: -1; background: var(--grad); background-size: 400% 400%; animation: gradientMove 12s ease infinite; }
+@keyframes gradientMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+#app-main { display: none; width: 100%; max-width: 450px; height: 100vh; margin: auto; position: relative; flex-direction: column; }
+.header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); backdrop-filter: blur(10px); border-bottom: 1px solid var(--primary); z-index: 10;}
+.balance-card { background: rgba(0, 0, 0, 0.5); border: 1px solid var(--primary); padding: 5px 15px; border-radius: 50px; color: var(--primary); font-family: 'Poppins', sans-serif; font-size: 0.85rem; display: flex; gap: 8px; align-items: center; font-weight: 600;}
+
+.content { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 90px; }
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode-card { position: relative; height: 135px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; }
+.mode-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
+.mode-info { position: absolute; inset: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; }
+.mode-info h2 { font-family: 'Poppins', sans-serif; font-size: 0.8rem; font-weight: 600; color: #fff; }
+
+.bottom-nav { position: absolute; bottom: 0; width: 100%; height: 70px; background: var(--card-bg); backdrop-filter: blur(15px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); z-index: 10;}
+.nav-item { color: #8892b0; text-align: center; font-size: 0.6rem; cursor: pointer; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;}
+.nav-item.active { color: var(--primary); }
+
+.modal { position: fixed; inset: 0; background: rgba(2, 11, 24, 0.98); z-index: 5000; display: none; flex-direction: column; opacity: 0; transform: translateY(20px); transition: 0.3s; }
+.modal.active { display: flex; opacity: 1; transform: translateY(0); }
+.modal-header { padding: 18px 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); font-family: 'Poppins', sans-serif; font-weight: 600; color: var(--primary); background: var(--bg-dark); z-index: 5001;}
+.modal-body { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 40px;}
+
+.tmf-input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; margin-bottom: 12px; outline: none; font-family: 'Poppins', sans-serif;}
+.tmf-btn { width: 100%; padding: 14px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 0.85rem; margin-bottom: 10px; transition: 0.2s;}
+.tmf-btn:active { transform: scale(0.98); }
+.btn-blue { background: var(--primary); color: #000; }
+.btn-red { background: var(--accent); color: #fff; }
+
+/* Password Icon Wrapper */
+.pass-wrapper { position: relative; width: 100%; }
+.pass-eye { position: absolute; right: 15px; top: 15px; color: #8892b0; cursor: pointer; z-index: 2; }
+.pass-eye:hover { color: var(--primary); }
+
+/* Chat System UI */
+.search-box-wrapper { display: flex; gap: 10px; align-items: center; }
+.chat-user-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(0,210,255,0.2); padding: 12px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.3s; }
+.chat-user-item:hover { border-color: var(--primary); box-shadow: 0 0 10px rgba(0,210,255,0.2); }
+.chat-room-body { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background: rgba(0,0,0,0.2); }
+.chat-msg { max-width: 80%; padding: 10px 15px; border-radius: 12px; font-size: 0.85rem; line-height: 1.4; word-wrap: break-word;}
+.chat-msg.sent { align-self: flex-end; background: var(--primary); color: #000; border-bottom-right-radius: 2px; }
+.chat-msg.received { align-self: flex-start; background: rgba(255,255,255,0.1); color: #fff; border-bottom-left-radius: 2px; }
+.chat-msg-time { font-size: 0.55rem; opacity: 0.7; margin-top: 5px; text-align: right; }
+.chat-input-area { padding: 15px; background: var(--bg-dark); border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 10px; align-items: center; }
+.chat-input-area input { flex: 1; padding: 12px 15px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #fff; outline: none; }
+.chat-input-area button { width: 45px; height: 45px; border-radius: 50%; background: var(--primary); border: none; color: #000; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 1.1rem; }
+
+#auth-screen { position: fixed; inset: 0; background: var(--bg-dark); z-index: 9999; display: flex; flex-direction: column; padding: 40px; justify-content: center; }
+
+#permission-block-screen { position: fixed; inset: 0; background: var(--bg-dark); z-index: 99999; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px; }
+.bell-icon-large { font-size: 5rem; color: var(--primary); margin-bottom: 20px; animation: iconPulse 2s infinite; }
+
+.success-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5); background: var(--primary); color: #000; padding: 20px 40px; border-radius: 15px; font-family: 'Poppins', sans-serif; font-weight: bold; z-index: 10000; display: none; opacity: 0; transition: 0.5s; }
+.success-popup.active { display: block; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+.toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%) scale(0.9); background: var(--success); color: #000; padding: 10px 25px; border-radius: 50px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem; z-index: 100000; opacity: 0; pointer-events: none; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+.match-card { background: rgba(255,255,255,0.03); border-radius: 12px; margin-bottom: 15px; border: 1px solid rgba(0,210,255,0.2); overflow: hidden; }
+.match-card-header { padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.3); }
+.match-card-body { padding: 15px; }
+.match-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; text-align: center; }
+.stat-box { background: rgba(0,0,0,0.4); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+.stat-title { font-size: 0.6rem; color: #8892b0; margin-bottom: 3px; }
+.stat-val { font-size: 0.85rem; font-family: 'Poppins', sans-serif; font-weight: 600; color: var(--primary); }
+
+.progress-container { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 10px 0; overflow: hidden;}
+.progress-fill { height: 100%; background: var(--primary); border-radius: 10px; transition: width 0.3s; }
+.slots-text { font-size: 0.7rem; color: #8892b0; display: flex; justify-content: space-between; }
+
+.tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.1); background: var(--bg-dark); }
+.tab { flex: 1; text-align: center; padding: 12px; font-family: 'Poppins', sans-serif; font-size: 0.8rem; font-weight: 500; color: #8892b0; cursor: pointer; transition: 0.2s;}
+.tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); font-weight: 600;}
+
+.badge { padding: 4px 10px; border-radius: 4px; font-size: 0.65rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.badge:active { transform: scale(0.9); }
+.b-live { background: rgba(0,255,65,0.2); color: var(--success); }
+.b-up { background: rgba(255,204,0,0.2); color: var(--warning); }
+
+.room-box { background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px; border: 1px dashed var(--primary); margin-top: 15px; }
+.room-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.room-row:last-child { margin-bottom: 0; }
+
+.tx-list { margin-top: 15px; }
+.tx-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 8px; font-size: 0.8rem; border-left: 3px solid #8892b0;}
+.tx-join { border-color: var(--accent); }
+.tx-win { border-color: var(--success); }
+.tx-dep { border-color: var(--primary); }
+
+.leaderboard-item { display: flex; align-items: center; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.05); }
+.rank-badge { width: 30px; height: 30px; background: rgba(0,210,255,0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; border-radius: 50%; font-family: 'Poppins', sans-serif; font-weight: 600; margin-right: 15px; }
+
+.refer-box { background: rgba(0,210,255,0.05); border: 1px dashed var(--primary); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px;}
+.dual-balance { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+.bal-card { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+
+.telegram-wrapper { position: fixed; bottom: 85px; right: 20px; z-index: 4999; animation: bounceFloat 3s ease-in-out infinite; }
+.telegram-float { width: 55px; height: 55px; background-color: #0088cc; color: #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 30px; box-shadow: 0 4px 15px rgba(0, 136, 204, 0.5); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; position: relative; }
+.telegram-float::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 rgba(0, 136, 204, 0.6); animation: pulseGlow 3s infinite; z-index: -1; }
+.telegram-float:hover { box-shadow: 0 4px 20px rgba(0, 136, 204, 0.8); }
+.telegram-float:active { transform: scale(0.9); }
+@keyframes bounceFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(0, 136, 204, 0.6); } 70% { box-shadow: 0 0 0 15px rgba(0, 136, 204, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 136, 204, 0); } }
+
+.filter-scroll { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); scrollbar-width: none;}
+.filter-scroll::-webkit-scrollbar { display: none; }
+.filter-btn { padding: 8px 18px; border-radius: 20px; border: 1px solid var(--primary); background: rgba(0,210,255,0.05); color: var(--primary); font-size: 0.75rem; font-family: 'Poppins', sans-serif; font-weight: 600; white-space: nowrap; cursor: pointer; transition: 0.2s; }
+.filter-btn.active { background: var(--primary); color: #000; box-shadow: 0 0 10px rgba(0,210,255,0.5); }
+
+.notif-bell { position: relative; cursor: pointer; color: var(--primary); font-size: 1.3rem; margin-left: 15px; transition: transform 0.2s;}
+.notif-bell:active { transform: scale(0.9); }
+.notif-badge { position: absolute; top: -5px; right: -5px; background: var(--accent); color: #fff; font-size: 0.6rem; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; border: 2px solid var(--card-bg);}
+
+.notif-item { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 3px solid var(--primary); }
+.status-badge { padding: 4px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; font-family: 'Poppins', sans-serif;}
+.st-pending { background: rgba(255,204,0,0.2); color: var(--warning); border: 1px solid var(--warning); }
+.st-approved { background: rgba(0,255,65,0.2); color: var(--success); border: 1px solid var(--success); }
+.st-rejected { background: rgba(255,0,85,0.2); color: var(--accent); border: 1px solid var(--accent); }
+
+.rules-box { background: rgba(0,0,0,0.5); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem; color: #ddd; white-space: pre-line; line-height: 1.6; }
+
+/* =========================
+   THEME SYSTEM CSS
+========================= */
+body, .live-bg, .tmf-btn, .modal-header, .header, .bottom-nav {
+    transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease !important;
+}
+
+/* Themes */
+body.theme-default { --primary: #007bff; --bg-dark: #f4f7f6; --card-bg: #ffffff; --accent: #dc3545; --success: #28a745; --warning: #ffc107; --grad: none; color: #333333; }
+body.theme-default .live-bg { background: var(--bg-dark) !important; animation: none !important; }
+body.theme-default .header, body.theme-default .bottom-nav, body.theme-default .modal-header { background: #ffffff !important; border-color: #e0e0e0 !important; color: #333333 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.05) !important; }
+body.theme-default .modal { background: rgba(244, 247, 246, 0.98); }
+body.theme-default .match-card, body.theme-default .mode-card, body.theme-default .theme-card, body.theme-default .room-box, body.theme-default .stat-box, body.theme-default .rule-card-pro, body.theme-default .tx-item, body.theme-default .leaderboard-item, body.theme-default .bal-card, body.theme-default .refer-box, body.theme-default .rules-box, body.theme-default .chat-user-item { background: #ffffff !important; border: 1px solid #e0e0e0 !important; box-shadow: 0 4px 6px rgba(0,0,0,0.02) !important; color: #333333; }
+body.theme-default .tmf-input { background: #ffffff; border: 1px solid #cccccc; color: #333333; }
+body.theme-default .chat-input-area input { background: #f0f0f0; color: #333; border: 1px solid #ccc; }
+body.theme-default .chat-input-area { background: #fff; border-color: #ccc; }
+body.theme-default .chat-msg.received { background: #e0e0e0; color: #333; }
+body.theme-default .chat-msg.sent { background: var(--primary); color: #fff; }
+body.theme-default *, body.theme-default .glow-title-all-rules, body.theme-default .notice-card h2, body.theme-default .mode-rule-card h2 { text-shadow: none !important; }
+body.theme-default .theme-title, body.theme-default .stat-title, body.theme-default .slots-text, body.theme-default .tab, body.theme-default .nav-item { color: #666666 !important; }
+body.theme-default .mode-info h2 { color: #ffffff !important; }
+body.theme-default .tmf-btn:hover, body.theme-default .match-card:hover, body.theme-default .mode-card:hover, body.theme-default .theme-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important; border-color: var(--primary) !important; }
+
+body.theme-fire { --primary: #ff4500; --bg-dark: #1a0500; --card-bg: rgba(40, 10, 0, 0.8); --accent: #ff0000; --grad: linear-gradient(-45deg, #1a0500, #ff4500, #ff8c00, #1a0500); }
+body.theme-water { --primary: #00bfff; --bg-dark: #000a1a; --card-bg: rgba(0, 15, 40, 0.8); --accent: #00ffff; --grad: linear-gradient(-45deg, #000a1a, #0055ff, #00bfff, #000a1a); }
+body.theme-gold { --primary: #ffd700; --bg-dark: #1a1600; --card-bg: rgba(40, 35, 0, 0.8); --accent: #ffaa00; --grad: linear-gradient(-45deg, #1a1600, #b8860b, #ffd700, #1a1600); }
+body.theme-neon { --primary: #00ffcc; --bg-dark: #001a14; --card-bg: rgba(0, 40, 30, 0.8); --accent: #ff00ff; --grad: linear-gradient(-45deg, #001a14, #00ffcc, #ff00ff, #001a14); }
+body.theme-dark { --primary: #555555; --bg-dark: #050505; --card-bg: rgba(15, 15, 15, 0.9); --accent: #888888; --grad: linear-gradient(-45deg, #050505, #1f1f1f, #333333, #050505); }
+body.theme-ice { --primary: #aeeeee; --bg-dark: #001f24; --card-bg: rgba(0, 40, 50, 0.8); --accent: #ffffff; --grad: linear-gradient(-45deg, #001f24, #00ced1, #aeeeee, #001f24); }
+body.theme-blood { --primary: #8a0303; --bg-dark: #120000; --card-bg: rgba(30, 0, 0, 0.9); --accent: #ff0000; --grad: linear-gradient(-45deg, #120000, #8a0303, #4a0000, #120000); }
+body.theme-dragon { --primary: #ff6600; --bg-dark: #140d00; --card-bg: rgba(40, 20, 0, 0.8); --accent: #cc0000; --grad: linear-gradient(-45deg, #140d00, #cc0000, #ff6600, #140d00); }
+body.theme-space { --primary: #9932cc; --bg-dark: #0a001a; --card-bg: rgba(20, 0, 40, 0.8); --accent: #ff1493; --grad: linear-gradient(-45deg, #0a001a, #4b0082, #9932cc, #0a001a); }
+body.theme-ocean { --primary: #20b2aa; --bg-dark: #001412; --card-bg: rgba(0, 30, 30, 0.8); --accent: #00fa9a; --grad: linear-gradient(-45deg, #001412, #008b8b, #20b2aa, #001412); }
+body.theme-purple { --primary: #bd00ff; --bg-dark: #10001a; --card-bg: rgba(25, 0, 40, 0.8); --accent: #8a2be2; --grad: linear-gradient(-45deg, #10001a, #8a2be2, #bd00ff, #10001a); }
+body.theme-nature { --primary: #32cd32; --bg-dark: #001a00; --card-bg: rgba(0, 40, 0, 0.8); --accent: #adff2f; --grad: linear-gradient(-45deg, #001a00, #228b22, #32cd32, #001a00); }
+body.theme-steel { --primary: #b0c4de; --bg-dark: #0d1117; --card-bg: rgba(20, 25, 35, 0.8); --accent: #708090; --grad: linear-gradient(-45deg, #0d1117, #4682b4, #b0c4de, #0d1117); }
+body.theme-electric { --primary: #ffff00; --bg-dark: #121200; --card-bg: rgba(35, 35, 0, 0.8); --accent: #00bfff; --grad: linear-gradient(-45deg, #121200, #ff8c00, #ffff00, #121200); }
+body.theme-royal { --primary: #d4af37; --bg-dark: #000000; --card-bg: rgba(15, 15, 15, 0.9); --accent: #fff8dc; --grad: linear-gradient(-45deg, #000000, #4a4015, #d4af37, #000000); }
+body.theme-matrix { --primary: #00ff41; --bg-dark: #001100; --card-bg: rgba(0, 20, 0, 0.8); --accent: #008f11; --grad: linear-gradient(180deg, #001100, #003300, #00ff41, #001100); }
+body.theme-cyberpunk { --primary: #fcee0a; --bg-dark: #050510; --card-bg: rgba(10, 10, 30, 0.8); --accent: #00f0ff; --grad: linear-gradient(90deg, #050510, #ff003c, #00f0ff, #fcee0a); }
+body.theme-lava { --primary: #ff3300; --bg-dark: #1a0500; --card-bg: rgba(30, 5, 0, 0.8); --accent: #ff9900; --grad: linear-gradient(-45deg, #1a0500, #b30000, #ff3300, #1a0500); }
+body.theme-toxic { --primary: #bfff00; --bg-dark: #0d1a00; --card-bg: rgba(15, 30, 0, 0.8); --accent: #9932cc; --grad: linear-gradient(-45deg, #0d1a00, #4b0082, #bfff00, #0d1a00); }
+body.theme-galaxy { --primary: #c200fb; --bg-dark: #030014; --card-bg: rgba(10, 0, 30, 0.8); --accent: #ec0868; --grad: radial-gradient(circle, #2a004f, #030014, #c200fb); }
+body.theme-void { --primary: #888888; --bg-dark: #000000; --card-bg: rgba(10, 10, 10, 0.9); --accent: #444444; --grad: linear-gradient(135deg, #000, #111, #222, #000); }
+body.theme-sunset { --primary: #ff5e62; --bg-dark: #1a0b12; --card-bg: rgba(30, 10, 20, 0.8); --accent: #ff9966; --grad: linear-gradient(-45deg, #1a0b12, #ff9966, #ff5e62, #1a0b12); }
+body.theme-aurora { --primary: #00ff99; --bg-dark: #001a11; --card-bg: rgba(0, 30, 20, 0.8); --accent: #00ccff; --grad: linear-gradient(60deg, #001a11, #006644, #00ff99, #001a11); }
+body.theme-inferno { --primary: #ffffff; --bg-dark: #2a0000; --card-bg: rgba(40, 0, 0, 0.8); --accent: #ff4500; --grad: linear-gradient(-45deg, #2a0000, #ff0000, #ffffff, #2a0000); }
+body.theme-glitch { --primary: #00ffff; --bg-dark: #0a0a0a; --card-bg: rgba(15, 15, 15, 0.8); --accent: #ff00ff; --grad: repeating-linear-gradient(45deg, #0a0a0a, #ff00ff 10%, #00ffff 20%, #0a0a0a 30%); }
+body.theme-plasma { --primary: #ff00aa; --bg-dark: #110011; --card-bg: rgba(25, 0, 25, 0.8); --accent: #aa00ff; --grad: linear-gradient(120deg, #110011, #880088, #ff00aa, #110011); }
+body.theme-nebula { --primary: #ff99cc; --bg-dark: #0a0b1a; --card-bg: rgba(15, 20, 40, 0.8); --accent: #99ccff; --grad: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%); }
+body.theme-vampire { --primary: #cc0000; --bg-dark: #000000; --card-bg: rgba(20, 0, 0, 0.9); --accent: #ffffff; --grad: linear-gradient(-45deg, #000000, #330000, #cc0000, #000000); }
+body.theme-phantom { --primary: #00e5ff; --bg-dark: #001111; --card-bg: rgba(0, 25, 25, 0.8); --accent: #ffffff; --grad: linear-gradient(-45deg, #001111, #004444, #00e5ff, #001111); }
+body.theme-magma { --primary: #ff5500; --bg-dark: #110800; --card-bg: rgba(25, 15, 0, 0.8); --accent: #ffff00; --grad: linear-gradient(to right, #110800, #802b00, #ff5500, #110800); }
+body.theme-acid { --primary: #ccff00; --bg-dark: #0a1100; --card-bg: rgba(15, 25, 0, 0.8); --accent: #33ff00; --grad: linear-gradient(-45deg, #0a1100, #4d8000, #ccff00, #0a1100); }
+body.theme-synthwave { --primary: #ff007f; --bg-dark: #0f051d; --card-bg: rgba(20, 10, 40, 0.8); --accent: #00e5ff; --grad: linear-gradient(180deg, #0f051d, #2a0845, #ff007f, #0f051d); }
+body.theme-cherry { --primary: #ffb7c5; --bg-dark: #1a0f12; --card-bg: rgba(40, 20, 25, 0.8); --accent: #ffffff; --grad: linear-gradient(-45deg, #1a0f12, #ff6680, #ffb7c5, #1a0f12); }
+body.theme-abyss { --primary: #003366; --bg-dark: #00050a; --card-bg: rgba(0, 10, 20, 0.9); --accent: #0066cc; --grad: linear-gradient(-45deg, #00050a, #001a33, #003366, #00050a); }
+body.theme-quartz { --primary: #f7c3dc; --bg-dark: #110b0e; --card-bg: rgba(30, 20, 25, 0.8); --accent: #ffffff; --grad: linear-gradient(-45deg, #110b0e, #885566, #f7c3dc, #110b0e); }
+body.theme-emerald { --primary: #50c878; --bg-dark: #05140a; --card-bg: rgba(10, 30, 15, 0.8); --accent: #ffd700; --grad: linear-gradient(-45deg, #05140a, #1a5928, #50c878, #05140a); }
+body.theme-sapphire { --primary: #0f52ba; --bg-dark: #020a17; --card-bg: rgba(5, 15, 35, 0.8); --accent: #c0c0c0; --grad: linear-gradient(-45deg, #020a17, #082567, #0f52ba, #020a17); }
+body.theme-ruby { --primary: #e0115f; --bg-dark: #140207; --card-bg: rgba(35, 5, 15, 0.8); --accent: #ffd700; --grad: linear-gradient(-45deg, #140207, #70082f, #e0115f, #140207); }
+body.theme-amethyst { --primary: #9966cc; --bg-dark: #0d0914; --card-bg: rgba(20, 15, 35, 0.8); --accent: #e6e6fa; --grad: linear-gradient(-45deg, #0d0914, #4c3366, #9966cc, #0d0914); }
+body.theme-radiant { --primary: #ffdf00; --bg-dark: #1a1700; --card-bg: rgba(40, 35, 0, 0.8); --accent: #ffffff; --grad: linear-gradient(-45deg, #1a1700, #b39b00, #ffdf00, #1a1700); }
+body.theme-rgb { --primary:#00ffff; --bg-dark:#050505; --card-bg:rgba(10,10,10,0.7); --accent:#ff00ff; --grad:linear-gradient(-45deg,#ff0000,#00ff00,#0000ff,#ff0000); }
+
+/* Theme Elements */
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+.theme-card { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: 0.3s; position: relative; overflow: hidden; }
+.theme-card:hover, .theme-card.active { border-color: var(--primary); box-shadow: 0 0 15px rgba(0,210,255, 0.3); transform: translateY(-3px); }
+.theme-card.active::before { content: 'ACTIVE'; position: absolute; top: 5px; right: -25px; background: var(--success); color: #000; font-size: 0.55rem; font-family: 'Poppins', sans-serif; padding: 3px 25px; transform: rotate(45deg); font-weight: 600; }
+.theme-icon { font-size: 2rem; color: var(--primary); margin-bottom: 10px; transition: 0.3s; }
+.theme-card:hover .theme-icon { transform: scale(1.2); }
+.theme-title { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.8rem; color: #fff; margin-bottom: 8px; }
+
+/* Animations */
+@keyframes iconPulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); text-shadow: 0 0 10px var(--primary); } 100% { transform: scale(1); } }
+@keyframes iconSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes iconFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes iconGlow { 0% { filter: drop-shadow(0 0 2px var(--primary)); } 50% { filter: drop-shadow(0 0 12px var(--primary)); } 100% { filter: drop-shadow(0 0 2px var(--primary)); } }
+.anim-pulse { animation: iconPulse 2s infinite; }
+.anim-spin { animation: iconSpin 4s linear infinite; }
+.anim-float { animation: iconFloat 3s ease-in-out infinite; }
+.anim-glow { animation: iconGlow 2s infinite; }
+
+/* ALL MATCH RULES CSS */
+.glow-title-all-rules {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.8rem;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary), 0 0 40px var(--accent);
+    animation: textFlicker 1.5s infinite alternate;
+    margin-bottom: 25px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+@keyframes textFlicker {
+    0% { opacity: 0.8; text-shadow: 0 0 10px var(--primary); transform: scale(0.98); }
+    100% { opacity: 1; text-shadow: 0 0 20px var(--primary), 0 0 30px var(--accent); transform: scale(1); }
+}
+.rule-card-pro {
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    transition: 0.4s all ease-in-out;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+.rule-card-pro::before {
+    content: ''; position: absolute; inset: 0; background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05), transparent); transform: translateX(-100%); transition: 0.6s; z-index: 0;
+}
+.rule-card-pro:hover {
+    transform: scale(1.02) translateY(-5px);
+    box-shadow: 0 0 25px var(--primary);
+    border-color: var(--primary);
+}
+.rule-card-pro:hover::before {
+    transform: translateX(100%);
+}
+.rule-card-pro > * { position: relative; z-index: 1; }
+
+.notice-card {
+    border-color: var(--accent);
+    text-align: center;
+    background: rgba(255, 0, 85, 0.1);
+}
+.notice-card h2 { color: var(--accent); font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.2rem; margin-bottom: 8px; text-shadow: 0 0 10px var(--accent);}
+.notice-card p { color: #fff; font-size: 0.85rem; font-weight: 600; }
+
+.mode-rule-card h2 { color: var(--primary); font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.1rem; margin-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 10px; text-shadow: 0 0 5px var(--primary);}
+.mode-rule-card p { font-size: 0.85rem; color: #ddd; white-space: pre-line; line-height: 1.7; }
+
+/* GLOBAL GLOW SYSTEM */
+body .tmf-btn,
+body .balance-card,
+body .match-card,
+body .mode-card,
+body .stat-box,
+body .theme-card,
+body .room-box {
+  transition: box-shadow 0.4s ease, border-color 0.4s ease,
+              transform 0.2s ease !important;
+}
+
+body .tmf-btn:hover      { box-shadow: 0 0 18px var(--primary); }
+body .match-card:hover   { box-shadow: 0 0 20px var(--primary);
+                           transform: translateY(-2px); }
+body .mode-card:hover    { box-shadow: 0 0 20px var(--primary);
+                           transform: scale(1.03); }
+body .theme-card:hover   { box-shadow: 0 0 15px var(--primary); }
+
+/* SYSTEM EXIT OVERLAY */
+#sys-exit-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2147483647; 
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+
+#sys-exit-overlay.sys-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.sys-exit-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    width: 85%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    transform: scale(0.8) translateY(20px);
+    opacity: 0;
+    position: absolute;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+}
+
+.sys-exit-modal.sys-active {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.sys-exit-title {
+    margin: 0 0 24px 0;
+    color: #1f2937;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.sys-farewell-text {
+    font-size: 1.4rem;
+    color: #10b981;
+    margin: 10px 0;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.sys-exit-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.sys-btn {
+    flex: 1;
+    padding: 12px 0;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.sys-btn-cancel {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.sys-btn-confirm {
+    background: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.sys-btn:hover {
+    filter: brightness(0.92);
+}
+
+.sys-btn:active {
+    transform: scale(0.94);
+}
+
+/* ── CLICK EFFECT & CANVAS POSITIONING FIX ───────────────────── */
+#theme-canvas {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+}
+
+#click-fx-layer {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    pointer-events: none !important;
+    z-index: 9998 !important;
+    overflow: visible !important; /* overflow hidden was cutting off the effects! */
+}
+
+.click-ripple, .click-burst-particle {
+    position: absolute !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform-origin: center center !important;
+    pointer-events: none !important;
+    border-radius: 50% !important;
+}
+
+.click-ripple {
+    transform: scale(0);
+    animation: rippleExpand 0.7s ease-out forwards !important;
+}
+@keyframes rippleExpand {
+    0% { transform: scale(0); opacity: 0.9; }
+    100% { transform: scale(1.3); opacity: 0; }
+}
+
+.click-burst-particle {
+    animation: burstFly 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards !important;
+}
+@keyframes burstFly {
+    0% { transform: translate(0px, 0px) scale(1); opacity: 1; }
+    /* Added fallback values so variables always trigger explosion */
+    100% { transform: translate(var(--tx, 40px), var(--ty, -40px)) scale(0); opacity: 0; }
+}
+/* =========================
+   ADD THIS TO style.css
+========================= */
+
+/* Prevent theme flickering on APK boot */
+body.preload-theme-flash, 
+body.preload-theme-flash * {
+    -webkit-transition: none !important;
+    -moz-transition: none !important;
+    -ms-transition: none !important;
+    -o-transition: none !important;
+    transition: none !important;
+    animation: none !important;
+}
+</style>
+</head>
+<body>
+<div id="force-update-popup" style="display:none; position:fixed; inset:0; background:#000; z-index:99999; align-items:center; justify-content:center;">
+    <div style="background:#0a192f; padding:25px; border-radius:12px; text-align:center; max-width:300px; width:90%; border:1px solid #00d2ff;">
+        <h2 style="color:#00d2ff; margin-bottom:10px;">New Version Released</h2>
+        <p style="font-size:0.85rem; margin-bottom:20px;">Please update to continue using the app.</p>
+        
+        <button onclick="goToUpdate()" style="background:#00d2ff; color:#000; margin-bottom:10px;">UPDATE</button>
+        <button onclick="exitApp()" style="background:#ff0055; color:#fff;">EXIT</button>
+    </div>
+</div>
+    <script>
+const FORCE_UPDATE_LINK = "https://tmftourbd.netlify.app/";
+
+function checkForceUpdate(){
+    firebase.database().ref('appConfig/forceUpdate').on('value', snap=>{
+        const data = snap.val();
+        if(data && data.enabled === true){
+            document.getElementById('force-update-popup').style.display = "flex";
+            document.body.style.overflow = "hidden";
+        }
+    });
+}
+
+function goToUpdate(){
+    window.location.href = FORCE_UPDATE_LINK;
+}
+
+function exitApp(){
+    document.body.innerHTML = "<h2 style='text-align:center;margin-top:50%;color:white;'>App Closed. Please update.</h2>";
+}
+
+window.addEventListener('DOMContentLoaded', checkForceUpdate);
+        (function() {
+            try {
+                var localTheme = localStorage.getItem('tmf_theme') || 'theme-default';
+                document.body.className = localTheme;
+            } catch(e) {
+                document.body.className = 'theme-default';
+            }
+        })();
+    </script>
+
+    <div class="live-bg"></div>
+    <div id="login-popup" class="success-popup">LOGIN SUCCESSFUL</div>
+    <div id="toast-msg" class="toast"></div>
+
+    <div id="permission-block-screen">
+        <i class="fa-solid fa-bell bell-icon-large"></i>
+        <h2 style="font-family:'Orbitron'; color:#fff; margin-bottom:15px;">PERMISSION REQUIRED</h2>
+        <p style="color:#8892b0; margin-bottom:30px; font-size:0.9rem;">App use korte hole notification allow korte hobe</p>
+        <button class="tmf-btn btn-blue" onclick="requestNotificationPermission()">ALLOW & CONTINUE</button>
+        <p style="font-size:0.7rem; color:var(--accent); margin-top:20px; display:none;" id="perm-denied-msg">
+            <i class="fa-solid fa-triangle-exclamation"></i> Permission Blocked! Please enable notifications from your browser site settings and try again.
+        </p>
+    </div>
+
+    <div id="auth-screen">
+        <h1 style="text-align:center; font-family:'Orbitron'; color:var(--primary); margin-bottom:40px;">LOGIN OR SIGNUP</h1>
+        <div id="login-form">
+            <input type="email" id="l-mail" class="tmf-input" placeholder="EMAIL ADDRESS">
+            <div class="pass-wrapper">
+                <input type="password" id="l-pass" class="tmf-input" placeholder="PASSWORD">
+                <i class="fa-solid fa-eye pass-eye" onclick="togglePass('l-pass', this)"></i>
+            </div>
+            <button class="tmf-btn btn-blue" onclick="handleLogin()">LOGIN</button>
+            <div style="display:flex; justify-content:space-between; margin-top:10px;">
+                <p onclick="openModal('modal-forgot-pass')" style="font-size:0.75rem; color:var(--warning); cursor:pointer;">Forgot Password?</p>
+                <p onclick="toggleAuth()" style="font-size:0.75rem; color:var(--primary); cursor:pointer;">Register New Account</p>
+            </div>
+        </div>
+        <div id="reg-form" style="display:none;">
+            <input type="text" id="r-user" class="tmf-input" placeholder="USERNAME (IGN)">
+            <input type="email" id="r-mail" class="tmf-input" placeholder="EMAIL ADDRESS">
+            <div class="pass-wrapper">
+                <input type="password" id="r-pass" class="tmf-input" placeholder="PASSWORD">
+                <i class="fa-solid fa-eye pass-eye" onclick="togglePass('r-pass', this)"></i>
+            </div>
+            <button class="tmf-btn btn-blue" onclick="handleRegister()">CREATE ACCOUNT</button>
+            <p onclick="toggleAuth()" style="text-align:center; font-size:0.75rem; color:var(--primary); cursor:pointer; margin-top:10px;">Back to Login</p>
+        </div>
+    </div>
+
+    <div id="app-main">
+        <header class="header">
+            <div style="font-family:'Orbitron'; font-weight:bold; color:var(--primary);">TMF DASHBOARD</div>
+            <div class="balance-card">
+                <div><i class="fa-solid fa-wallet"></i> <span id="h-bal-av">0.00</span></div>
+                <div style="color: var(--success); margin-left: 5px;"><i class="fa-solid fa-trophy"></i> <span id="h-bal-win">0.00</span></div>
+                <div class="notif-bell" onclick="showNotifications()">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="notif-badge" id="notif-count" style="display:none;">0</span>
+                </div>
+            </div>
+        </header>
+        <main class="content">
+            <div class="filter-scroll" id="cat-filters">
+                <button class="filter-btn active" onclick="filterMatchesByCategory('ALL', this)">ALL</button>
+                <button class="filter-btn" onclick="filterMatchesByCategory('BR', this)">BR MODES</button>
+                <button class="filter-btn" onclick="filterMatchesByCategory('CS', this)">CS MODES</button>
+                <button class="filter-btn" onclick="filterMatchesByCategory('LONE WOLF', this)">LONE WOLF</button>
+                <button class="filter-btn" onclick="filterMatchesByCategory('FREE', this)">FREE MATCH</button>
+            </div>
+            
+            <button class="tmf-btn" onclick="openAllRulesModal()" style="background: rgba(0,210,255,0.05); border: 1px dashed var(--primary); color: var(--primary); margin-bottom: 15px; box-shadow: 0 0 10px rgba(0,210,255,0.2);">
+                <i class="fa-solid fa-book"></i> READ GENERAL RULES
+            </button>
+
+            <div class="mode-grid" id="mode-container"></div>
+        </main>
+        <nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchNav('home')">
+        <i class="fa-solid fa-house"></i><br>HOME
+    </div>
+
+    <div class="nav-item" onclick="openModal('modal-chat-list'); loadRecentChats();">
+        <i class="fa-solid fa-comments"></i><br>CHAT
+    </div>
+
+    <div class="nav-item" onclick="openModal('modal-wallet')">
+        <i class="fa-solid fa-wallet"></i><br>WALLET
+    </div>
+
+    <div class="nav-item" onclick="openModal('modal-profile')">
+        <i class="fa-solid fa-user"></i><br>ME
+    </div>
+</nav>
+    </div>
+
+    <div class="modal" id="modal-forgot-pass">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-forgot-pass')"></i> RESET PASSWORD</div>
+        <div class="modal-body">
+            <p style="font-size:0.75rem; color:#8892b0; margin-bottom:20px; text-align:center;">Enter your email to receive a password reset link.</p>
+            <input type="email" id="f-mail" class="tmf-input" placeholder="Registered Email Address">
+            <button class="tmf-btn btn-blue" onclick="handleForgotPassword(event)">SEND RESET LINK</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-chat-list">
+        <div class="modal-header">
+            <i class="fa-solid fa-arrow-left" onclick="closeModal('modal-chat-list')"></i> 
+            <span>MESSAGES</span>
+        </div>
+        <div class="modal-body">
+            <div class="search-box-wrapper">
+                <input type="number" id="chat-search-uid" class="tmf-input" placeholder="Search Player by UID..." style="margin-bottom:0;">
+                <button class="tmf-btn btn-blue" onclick="searchUserForChat()" style="margin-bottom:0; width:auto; padding: 12px 20px;"><i class="fa-solid fa-search"></i></button>
+            </div>
+            <div id="chat-search-result" style="margin-top:10px; margin-bottom:20px;"></div>
+            <h3 style="font-family:'Orbitron'; font-size:0.9rem; margin-bottom:15px; color:var(--primary); border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:5px;">RECENT CHATS</h3>
+            <div id="recent-chats-container"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-chat-room">
+        <div class="modal-header" style="z-index: 5002;">
+            <i class="fa-solid fa-arrow-left" onclick="closeModal('modal-chat-room')"></i> 
+            <span id="chat-room-name">PLAYER</span>
+        </div>
+        <div class="chat-room-body" id="chat-messages-container"></div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-msg-input" placeholder="Type a message...">
+            <button onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-all-rules">
+        <div class="modal-header">
+            <i class="fa-solid fa-arrow-left" onclick="closeAllRulesModal()"></i> 
+            <span>GENERAL RULES</span>
+        </div>
+        <div class="modal-body">
+            <h1 class="glow-title-all-rules">ALL MATCH RULES</h1>
+            <div class="rule-card-pro notice-card">
+                <h2>GENERAL NOTICE</h2>
+                <p>All rules are listed below in mode-wise sections.</p>
+            </div>
+            <div id="all-rules-container"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-rules">
+        <div class="modal-header">
+            <i class="fa-solid fa-arrow-left" onclick="closeModal('modal-rules')"></i> 
+            <span id="r-title-head">RULES</span>
+        </div>
+        <div class="modal-body">
+            <div class="rules-box" id="rules-content">Loading rules...</div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-notifications">
+        <div class="modal-header">
+            <i class="fa-solid fa-arrow-left" onclick="closeModal('modal-notifications')"></i> 
+            <span>NOTIFICATIONS</span>
+        </div>
+        <div class="modal-body" id="notif-list-container"></div>
+    </div>
+
+    <div class="modal" id="modal-deposit-status">
+        <div class="modal-header">
+            <i class="fa-solid fa-arrow-left" onclick="closeModal('modal-deposit-status')"></i> 
+            <span>DEPOSIT HISTORY</span>
+        </div>
+        <div class="modal-body" id="deposit-list-container"></div>
+    </div>
+    
+<div class="modal" id="modal-matches">
+    <div class="modal-header">
+        <i class="fa-solid fa-arrow-left" onclick="closeModal('modal-matches')"></i> 
+        <span id="m-title-head" style="flex:1;">MATCHES</span>
+        <button class="badge" onclick="showRules(currentMode)" style="background:var(--primary); color:#000; font-family:'Orbitron'; padding: 5px 12px;">
+            <i class="fa-solid fa-book"></i> RULES
+        </button>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" id="tab-ongoing" onclick="switchMatchTab('ongoing')">ONGOING</div>
+        <div class="tab" id="tab-results" onclick="switchMatchTab('results')">RESULTS</div>
+    </div>
+
+    <div class="modal-body" id="match-list-container"></div>
+</div>
+
+
+<div class="modal" id="modal-join">
+    <div class="modal-header">
+        <i class="fa-solid fa-xmark" onclick="closeModal('modal-join')"></i> 
+        JOIN MATCH
+    </div>
+
+    <div class="modal-body">
+
+        <h3 id="j-match-title" style="color:var(--primary); font-family:'Orbitron'; margin-bottom:10px;">
+            MATCH
+        </h3>
+
+        <p style="font-size:0.8rem; color:#8892b0; margin-bottom:20px;">
+            Entry Fee: ৳ <span id="j-fee">0</span> will be deducted from your Available Balance.
+        </p>
+
+        <!-- ✅ NEW: JOIN TYPE -->
+        <select id="join-type" class="tmf-input" style="margin-bottom:10px;">
+            <option value="solo">Solo</option>
+            <option value="duo">Duo</option>
+        </select>
+
+        <!-- ✅ EXISTING -->
+        <input type="text" id="j-ign" class="tmf-input" placeholder="Enter Your Game Name (IGN)">
+
+        <!-- ✅ NEW: TEAMMATE -->
+        <input type="text" id="j-team" class="tmf-input" placeholder="Enter Teammate Name" style="display:none; margin-top:10px;">
+
+        <button class="tmf-btn btn-blue" id="btn-confirm-join">
+            CONFIRM JOIN
+        </button>
+
+        <p style="font-size:0.75rem; color:var(--success); margin-top:15px; text-align:center; background: rgba(0,255,65,0.1); padding: 10px; border-radius: 8px;">
+            রুম আইডি এবং পাসওয়ার্ড ম্যাচ শুরু হওয়ার ৫ মিনিট আগে দেওয়া হবে ✅
+        </p>
+
+    </div>
+</div>
+    </div>
+
+    <div class="modal" id="modal-match-details">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-match-details')"></i> DETAILS</div>
+        <div class="modal-body" id="details-container"></div>
+    </div>
+
+    <div class="modal" id="modal-participants">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-participants')"></i> PARTICIPANTS</div>
+        <div class="modal-body" id="participants-list"></div>
+    </div>
+    
+    <div class="modal" id="modal-result-details">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-result-details')"></i> MATCH RESULT</div>
+        <div class="modal-body" id="result-details-container"></div>
+    </div>
+
+    <div class="modal" id="modal-wallet">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-wallet')"></i> WALLET</div>
+        <div class="modal-body">
+            <div class="dual-balance">
+                <div class="bal-card">
+                    <div class="stat-title">AVAILABLE BAL</div>
+                    <div class="stat-val" style="font-size:1.2rem;">৳ <span class="u-bal-av">0.00</span></div>
+                </div>
+                <div class="bal-card">
+                    <div class="stat-title">WINNING BAL</div>
+                    <div class="stat-val" style="font-size:1.2rem; color:var(--success);">৳ <span class="u-bal-win">0.00</span></div>
+                </div>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:12px; margin-bottom:15px;">
+                <p style="font-size:0.65rem; color:var(--primary); margin-bottom:10px;"><i class="fa-solid fa-building-columns"></i> DEPOSIT FUNDS</p>
+                
+                <div style="margin-bottom: 15px; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.2);">
+                    <p style="font-size: 0.65rem; color: #8892b0; margin-bottom: 10px;">SEND MONEY TO:</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 0.85rem;"><b style="color:#e2136e;">bKash:</b> <span style="font-family:'Orbitron';">01778800142</span></span>
+                        <button class="badge" onclick="copyTxt('01778800142')" style="border:1px solid var(--primary); background:rgba(0,210,255,0.1); color:var(--primary);"><i class="fa-regular fa-copy"></i> COPY</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.85rem;"><b style="color:#f7931e;">Nagad:</b> <span style="font-family:'Orbitron';">01778800142</span></span>
+                        <button class="badge" onclick="copyTxt('01778800142')" style="border:1px solid var(--primary); background:rgba(0,210,255,0.1); color:var(--primary);"><i class="fa-regular fa-copy"></i> COPY</button>
+                    </div>
+                </div>
+
+                <select id="d-method" class="tmf-input">
+                    <option value="" disabled selected>Select Payment Method</option>
+                    <option value="bKash">bKash</option>
+                    <option value="Nagad">Nagad</option>
+                </select>
+                <input type="number" id="d-amount" class="tmf-input" placeholder="Amount">
+                <input type="text" id="d-trxid" class="tmf-input" placeholder="TrxID (bKash/Nagad)">
+                <button class="tmf-btn btn-blue" onclick="handleDeposit(event)">SUBMIT DEPOSIT</button>
+                <button class="tmf-btn" onclick="loadDepositStatus()" style="background:transparent; border:1px solid var(--primary); color:var(--primary); margin-top:5px; margin-bottom: 0;">VIEW DEPOSIT HISTORY</button>
+            </div>
+            <button class="tmf-btn btn-red" onclick="openModal('modal-withdraw')">WITHDRAW WINNINGS</button>
+            
+            <h3 style="font-family:'Orbitron'; font-size:0.9rem; margin-top:25px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">RECENT TRANSACTIONS</h3>
+            <div class="tx-list" id="tx-history"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-withdraw">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-withdraw')"></i> WITHDRAW WINNINGS</div>
+        <div class="modal-body">
+            <p style="font-size:0.75rem; color:#8892b0; margin-bottom:15px; text-align:center;">Withdraw your winnings to your bKash or Nagad account.</p>
+            <select id="w-method" class="tmf-input">
+                <option value="" disabled selected>Select Payment Method</option>
+                <option value="bKash">bKash</option>
+                <option value="Nagad">Nagad</option>
+            </select>
+            <input type="number" id="w-amount" class="tmf-input" placeholder="Amount (Min 50)">
+            <input type="number" id="w-phone" class="tmf-input" placeholder="Account Number">
+            <button class="tmf-btn btn-blue" onclick="handleWithdrawSubmit(event)">SUBMIT WITHDRAW</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-profile">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-profile')"></i> ME</div>
+        <div class="modal-body">
+            <div style="text-align:center; margin-bottom:20px;">
+                <h2 id="p-name" style="font-family:'Orbitron'; color:var(--primary);">PLAYER</h2>
+                <p id="p-mail" style="font-size:0.75rem; color:#8892b0; margin-bottom:5px;">email@gmail.com</p>
+                <p style="font-size:0.65rem; color:#8892b0;">UID: <span id="p-uid" style="color:#fff; font-family:'Orbitron'; font-weight:bold;">PENDING...</span> <i class="fa-regular fa-copy" onclick="copyTxt(userData.uidNumber)" style="cursor:pointer; color:var(--primary);"></i></p>
+            </div>
+
+            <div class="match-stats" style="grid-template-columns: 1fr 1fr; margin-bottom:20px;">
+                <div class="stat-box">
+                    <div class="stat-title">MATCHES PLAYED</div>
+                    <div class="stat-val" id="p-matches">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title">TOTAL WINNINGS</div>
+                    <div class="stat-val" style="color:var(--success);">৳ <span id="p-total-win">0</span></div>
+                </div>
+            </div>
+
+            <div class="refer-box">
+                <i class="fa-solid fa-users" style="font-size:1.5rem; color:var(--primary); margin-bottom:10px;"></i>
+                <h4 style="font-family:'Orbitron'; margin-bottom:5px;">REFER & EARN</h4>
+                <p style="font-size:0.65rem; color:#8892b0; margin-bottom:10px;">Invite your friends and earn 3% commission on every deposit they make.</p>
+                <div style="background:rgba(0,0,0,0.5); padding:8px; border-radius:6px; font-family:monospace; color:var(--primary); margin-bottom:10px; border:1px solid rgba(255,255,255,0.1);" id="p-refer-code">LOADING...</div>
+                <button class="tmf-btn" style="background:rgba(0,210,255,0.2); color:var(--primary); border:1px solid var(--primary); padding:8px;" onclick="copyReferLink()">COPY LINK</button>
+            </div>
+
+            <button class="tmf-btn" style="background:rgba(255,204,0,0.2); color:var(--warning); border:1px dashed var(--warning);" onclick="openModal('modal-gift')"><i class="fa-solid fa-gift"></i> SEND GIFT / TRANSFER</button>
+            <button class="tmf-btn" style="background:rgba(0,210,255,0.1); border:1px solid var(--primary); color:var(--primary); margin-bottom: 10px;" onclick="openThemesModal()"><i class="fa-solid fa-palette"></i> CHANGE THEME</button>
+            <button class="tmf-btn" style="background:transparent; border:1px solid var(--primary); color:var(--primary);" onclick="openModal('modal-chpass')">CHANGE PASSWORD</button>
+            <button class="tmf-btn btn-red" onclick="handleLogout()">LOGOUT</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-themes">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-themes')"></i> APP THEMES</div>
+        <div class="modal-body" id="theme-grid-container"></div>
+    </div>
+
+    <div class="modal" id="modal-gift">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-gift')"></i> TRANSFER FUNDS</div>
+        <div class="modal-body">
+            <p style="font-size:0.75rem; color:#8892b0; margin-bottom:15px; text-align:center;">Transfer money to friends instantly using their UID.</p>
+            <input type="number" id="g-uid" class="tmf-input" placeholder="Receiver UID Number (e.g. 10000001)">
+            <input type="number" id="g-amount" class="tmf-input" placeholder="Amount (Min 50)">
+            <select id="g-source" class="tmf-input">                
+                <option value="winning_balance">From Winning Balance</option>
+            </select>
+            <button class="tmf-btn btn-blue" onclick="handleGiftSubmit()">SEND NOW</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-chpass">
+        <div class="modal-header"><i class="fa-solid fa-arrow-left" onclick="closeModal('modal-chpass')"></i> CHANGE PASSWORD</div>
+        <div class="modal-body">
+            <div class="pass-wrapper">
+                <input type="password" id="cp-curr" class="tmf-input" placeholder="Current Password">
+                <i class="fa-solid fa-eye pass-eye" onclick="togglePass('cp-curr', this)"></i>
+            </div>
+            <div class="pass-wrapper">
+                <input type="password" id="cp-new" class="tmf-input" placeholder="New Password">
+                <i class="fa-solid fa-eye pass-eye" onclick="togglePass('cp-new', this)"></i>
+            </div>
+            <button class="tmf-btn btn-blue" onclick="handleChangePassword()">UPDATE PASSWORD</button>
+        </div>
+    </div>
+
+    <div class="telegram-wrapper">
+        <div class="telegram-float" onclick="openTelegram()">
+            <i class="fa-brands fa-telegram"></i>
+        </div>
+    </div>
+
+    <canvas id="theme-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.85;"></canvas>
+
+    <div id="click-fx-layer" style="position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden;"></div>
+
+    <div id="sys-exit-overlay">
+        <div id="sys-confirm-modal" class="sys-exit-modal">
+            <h3 class="sys-exit-title">Are you sure you want to exit?</h3>
+            <div class="sys-exit-actions">
+                <button id="sys-btn-cancel" class="sys-btn sys-btn-cancel">CANCEL</button>
+                <button id="sys-btn-confirm" class="sys-btn sys-btn-confirm">EXIT</button>
+            </div>
+        </div>
+        <div id="sys-farewell-modal" class="sys-exit-modal" style="display: none;">
+            <h3 class="sys-exit-title sys-farewell-text">Allah Hafez</h3>
+        </div>
+    </div>
+
+      <script src="script.js"></script>
+<script>
+/* =========================
+   FIREBASE CONFIG & INIT
+========================= */
+const firebaseConfig = {
+    apiKey: "AIzaSyBVWi_a4KvS7zHOlq4d4ighCWhfC9-V0lo",
+    authDomain: "tournament-app-deba0.firebaseapp.com",
+    databaseURL: "https://tournament-app-deba0-default-rtdb.firebaseio.com",
+    projectId: "tournament-app-deba0",
+    storageBucket: "tournament-app-deba0.firebasestorage.app",
+    messagingSenderId: "942547518243",
+    appId: "1:942547518243:web:65b1c2a5f6338d662ec296"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.database();
+const auth = firebase.auth();
+
+const BLOCKED_ADMIN_EMAILS = [
+    'admin@tmftourbd.com', 
+    'admin@gmail.com', 
+    'owner@tmftourbd.com'
+]; 
+
+let messaging;
+try {
+    messaging = firebase.messaging();
+} catch (e) {
+    console.warn("Firebase Messaging not initialized properly", e);
+}
+
+/* =========================
+   GLOBAL STATE VARIABLES
+========================= */
+let userData = {
+    available_balance: 0,
+    winning_balance: 0,
+    total_matches: 0,
+    total_winnings: 0,
+    uid: null,
+    uidNumber: null,
+    referral_code: null,
+    username: ""
+};
+
+let currentMode = "";
+let currentMatchTab = "ongoing";
+let matchesListenerRef = null;
+let rulesListenerRef = null;
+let userSyncListenerRef = null;
+let matchDetailsListenerRef = null;
+let allRulesListenerRef = null;
+let userThemeListenerRef = null;
+let depositListenerRef = null;
+
+let userNotifications = [];
+let unreadNotifsCount = 0;
+let notifiedRoomIds = new Set();
+let notificationListenersInitialized = false;
+
+let currentChatId = null;
+let currentChatRef = null;
+let recentChatsRef = null;
+
+let joiningMatchId = null;
+let joiningFee = 0;
+let joiningTitle = "";
+
+const gameModes = [
+    { id: "BR SOLO", img: "https://i.imgur.com/1z0vLzE.jpeg", cat: "BR" },
+    { id: "BR DUO", img: "https://i.imgur.com/1z0vLzE.jpeg", cat: "BR" },
+    { id: "BR SQUAD", img: "https://i.imgur.com/1z0vLzE.jpeg", cat: "BR" },
+    { id: "BR SURVIVAL", img: "https://i.imgur.com/GN1DRVp.jpeg", cat: "BR" },
+    { id: "CS 2V2", img: "https://i.imgur.com/NFZkYNZ.jpeg", cat: "CS" },
+    { id: "CS 4V4", img: "https://i.imgur.com/Vk2qhtl.jpeg", cat: "CS" },
+    { id: "LONE WOLF 1V1", img: "https://i.imgur.com/qZEitbB.jpeg", cat: "LONE WOLF" },
+    { id: "LONE WOLF 2V2", img: "https://i.imgur.com/NFZkYNZ.jpeg", cat: "LONE WOLF" },
+    { id: "FREE MATCH", img: "https://i.imgur.com/lw8rt2W.jpeg", cat: "FREE" }
+];
+
+const appThemes = [
+    { id: "DEFAULT", name: "DEFAULT CLEAN", class: "theme-default", icon: "fa-mobile", anim: "anim-float" },
+    { id: "FIRE", name: "FIRE THEME", class: "theme-fire", icon: "fa-fire", anim: "anim-pulse" },
+    { id: "WATER", name: "WATER THEME", class: "theme-water", icon: "fa-water", anim: "anim-float" },
+    { id: "GOLD", name: "GOLD THEME", class: "theme-gold", icon: "fa-crown", anim: "anim-pulse" },
+    { id: "NEON", name: "NEON CYBER", class: "theme-neon", icon: "fa-bolt", anim: "anim-pulse" },
+    { id: "DARK", name: "DARK ULTRA", class: "theme-dark", icon: "fa-moon", anim: "anim-float" },
+    { id: "ICE", name: "ICE THEME", class: "theme-ice", icon: "fa-snowflake", anim: "anim-spin" },
+    { id: "BLOOD", name: "BLOOD RED", class: "theme-blood", icon: "fa-droplet", anim: "anim-pulse" },
+    { id: "DRAGON", name: "DRAGON", class: "theme-dragon", icon: "fa-dragon", anim: "anim-pulse" },
+    { id: "SPACE", name: "SPACE GALAXY", class: "theme-space", icon: "fa-meteor", anim: "anim-float" },
+    { id: "OCEAN", name: "LIGHT BLUE OCEAN", class: "theme-ocean", icon: "fa-water", anim: "anim-float" },
+    { id: "PURPLE", name: "PURPLE VORTEX", class: "theme-purple", icon: "fa-hurricane", anim: "anim-spin" },
+    { id: "NATURE", name: "GREEN NATURE", class: "theme-nature", icon: "fa-leaf", anim: "anim-float" },
+    { id: "STEEL", name: "STEEL METAL", class: "theme-steel", icon: "fa-shield-halved", anim: "anim-pulse" },
+    { id: "ELECTRIC", name: "LIGHTNING", class: "theme-electric", icon: "fa-bolt-lightning", anim: "anim-pulse" },
+    { id: "ROYAL", name: "ROYAL BLACK", class: "theme-royal", icon: "fa-chess-king", anim: "anim-pulse" },
+    { id: "MATRIX", name: "MATRIX CODE", class: "theme-matrix", icon: "fa-microchip", anim: "anim-glow" },
+    { id: "CYBERPUNK", name: "CYBERPUNK", class: "theme-cyberpunk", icon: "fa-vr-cardboard", anim: "anim-pulse" },
+    { id: "LAVA", name: "FLOWING LAVA", class: "theme-lava", icon: "fa-volcano", anim: "anim-float" },
+    { id: "TOXIC", name: "TOXIC WASTE", class: "theme-toxic", icon: "fa-flask", anim: "anim-glow" },
+    { id: "GALAXY", name: "DEEP GALAXY", class: "theme-galaxy", icon: "fa-user-astronaut", anim: "anim-float" },
+    { id: "VOID", name: "THE VOID", class: "theme-void", icon: "fa-circle", anim: "anim-pulse" },
+    { id: "SUNSET", name: "VIBE SUNSET", class: "theme-sunset", icon: "fa-sun", anim: "anim-spin" },
+    { id: "AURORA", name: "AURORA BOREALIS", class: "theme-aurora", icon: "fa-cloud", anim: "anim-float" },
+    { id: "INFERNO", name: "INFERNO WHITE", class: "theme-inferno", icon: "fa-fire-burner", anim: "anim-glow" },
+    { id: "GLITCH", name: "GLITCH EFFECT", class: "theme-glitch", icon: "fa-bug", anim: "anim-pulse" },
+    { id: "PLASMA", name: "PLASMA WAVE", class: "theme-plasma", icon: "fa-disease", anim: "anim-spin" },
+    { id: "NEBULA", name: "COSMIC NEBULA", class: "theme-nebula", icon: "fa-star", anim: "anim-glow" },
+    { id: "VAMPIRE", name: "VAMPIRE BITE", class: "theme-vampire", icon: "fa-tooth", anim: "anim-pulse" },
+    { id: "PHANTOM", name: "PHANTOM GHOST", class: "theme-phantom", icon: "fa-ghost", anim: "anim-float" },
+    { id: "MAGMA", name: "CRACKED MAGMA", class: "theme-magma", icon: "fa-cubes", anim: "anim-pulse" },
+    { id: "ACID", name: "ACID RAIN", class: "theme-acid", icon: "fa-cloud-showers-water", anim: "anim-glow" },
+    { id: "SYNTHWAVE", name: "SYNTHWAVE 80s", class: "theme-synthwave", icon: "fa-compact-disc", anim: "anim-spin" },
+    { id: "CHERRY", name: "CHERRY BLOSSOM", class: "theme-cherry", icon: "fa-spa", anim: "anim-float" },
+    { id: "ABYSS", name: "DEEP ABYSS", class: "theme-abyss", icon: "fa-water", anim: "anim-glow" },
+    { id: "QUARTZ", name: "PINK QUARTZ", class: "theme-quartz", icon: "fa-gem", anim: "anim-pulse" },
+    { id: "EMERALD", name: "GREEN EMERALD", class: "theme-emerald", icon: "fa-gem", anim: "anim-float" },
+    { id: "SAPPHIRE", name: "BLUE SAPPHIRE", class: "theme-sapphire", icon: "fa-gem", anim: "anim-glow" },
+    { id: "RUBY", name: "RED RUBY", class: "theme-ruby", icon: "fa-gem", anim: "anim-pulse" },
+    { id: "AMETHYST", name: "AMETHYST CRYSTAL", class: "theme-amethyst", icon: "fa-gem", anim: "anim-spin" },
+    { id: "RADIANT", name: "RADIANT LIGHT", class: "theme-radiant", icon: "fa-lightbulb", anim: "anim-glow" }
+];
+
+/* =========================
+   THEME SYSTEM LOGIC
+========================= */
+function safeGetLocalTheme() {
+    try {
+        return localStorage.getItem('tmf_saved_theme') || 'theme-default';
+    } catch (e) {
+        console.warn("LocalStorage access denied", e);
+        return 'theme-default';
+    }
+}
+
+function safeSetLocalTheme(themeClass) {
+    try {
+        localStorage.setItem('tmf_saved_theme', themeClass);
+    } catch (e) {
+        console.warn("LocalStorage write denied", e);
+    }
+}
+
+let currentActiveThemeClass = safeGetLocalTheme();
+document.body.className = currentActiveThemeClass;
+document.body.classList.add('preload-theme-flash');
+
+function listenToUserTheme(uid) {
+    if (userThemeListenerRef) {
+        userThemeListenerRef.off();
+    }
+    userThemeListenerRef = db.ref('users/' + uid + '/theme');
+    userThemeListenerRef.on('value', snap => {
+        let themeClass = snap.val();
+        if (!themeClass || themeClass === 'default' || typeof themeClass !== 'string') {
+            themeClass = safeGetLocalTheme();
+        }
+        applyThemeUI(themeClass);
+    }, error => {
+        console.error("Theme load error:", error);
+        applyThemeUI(safeGetLocalTheme());
+    });
+}
+
+function loadThemesUI() {
+    const container = document.getElementById('theme-grid-container');
+    container.innerHTML = `<div class="theme-grid">` + appThemes.map(t => `
+        <div class="theme-card ${currentActiveThemeClass === t.class ? 'active' : ''}" onclick="saveTheme('${t.class}')">
+            <i class="fa-solid ${t.icon} theme-icon ${t.anim}"></i>
+            <div class="theme-title">${t.name}</div>
+            <button class="tmf-btn btn-blue" style="padding: 5px; font-size: 0.6rem; margin:0;">APPLY</button>
+        </div>
+    `).join('') + `</div>`;
+}
+
+function applyThemeUI(themeClass) {
+    if (!themeClass || typeof themeClass !== 'string') {
+        themeClass = 'theme-default';
+    }
+    document.body.className = themeClass; 
+    currentActiveThemeClass = themeClass;
+    safeSetLocalTheme(themeClass);
+    
+    if (window.TMFThemeEngine && window.TMFThemeEngine.applyTheme) {
+        window.TMFThemeEngine.applyTheme();
+    }
+}
+
+function saveTheme(themeClass) {
+    applyThemeUI(themeClass); 
+    if(!userData.uid) return;
+
+    db.ref('users/' + userData.uid + '/theme').set(themeClass).then(() => {
+        showToast("Theme Updated successfully!");
+        loadThemesUI(); 
+    }).catch(e => {
+        console.error("Error setting theme: " + e.message);
+        showToast("Theme applied locally!");
+    });
+}
+
+function openThemesModal() {
+    loadThemesUI();
+    openModal('modal-themes');
+}
+
+function initCanvasEngine() {
+    document.body.classList.remove('preload-theme-flash');
+    if (window.TMFThemeEngine && window.TMFThemeEngine.applyTheme) {
+        window.TMFThemeEngine.applyTheme();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', initCanvasEngine);
+window.addEventListener('load', initCanvasEngine);
+setTimeout(initCanvasEngine, 300);
+
+/* =========================
+   MODAL CONTROLS & UI
+========================= */
+function openModal(modalId) {
+    const el = document.getElementById(modalId);
+    if (el) {
+        el.style.display = 'flex';
+        setTimeout(() => el.classList.add('active'), 10);
+    }
+}
+
+function closeModal(modalId) {
+    const el = document.getElementById(modalId);
+    if (el) {
+        el.classList.remove('active');
+        setTimeout(() => el.style.display = 'none', 300);
+
+        if (modalId === 'modal-matches' && matchesListenerRef) {
+            matchesListenerRef.off('value');
+            matchesListenerRef = null;
+        }
+
+        if (modalId === 'modal-rules' && rulesListenerRef) {
+            rulesListenerRef.off();
+            rulesListenerRef = null;
+        }
+
+        if (modalId === 'modal-match-details' && matchDetailsListenerRef) {
+            matchDetailsListenerRef.off('value');
+            matchDetailsListenerRef = null;
+        }
+
+        if (modalId === 'modal-all-rules' && allRulesListenerRef) {
+            allRulesListenerRef.off('value');
+            allRulesListenerRef = null;
+        }
+        
+        if (modalId === 'modal-chat-room' && currentChatRef) {
+            currentChatRef.off();
+            currentChatRef = null;
+            currentChatId = null;
+        }
+    }
+}
+
+function togglePass(inputId, iconElement) {
+    const el = document.getElementById(inputId);
+    if(el.type === 'password') {
+        el.type = 'text';
+        iconElement.classList.remove('fa-eye');
+        iconElement.classList.add('fa-eye-slash');
+    } else {
+        el.type = 'password';
+        iconElement.classList.remove('fa-eye-slash');
+        iconElement.classList.add('fa-eye');
+    }
+}
+
+function toggleAuth() {
+    const l = document.getElementById('login-form');
+    const r = document.getElementById('reg-form');
+    l.style.display = (l.style.display === 'none') ? 'block' : 'none';
+    r.style.display = (r.style.display === 'none') ? 'block' : 'none';
+}
+
+function showToast(msg) {
+    let toast = document.getElementById('toast-msg');
+    if(!toast) return;
+    toast.innerText = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+/* =========================
+   PERMISSION SYSTEM
+========================= */
+function checkNotificationPermission() {
+    if (!("Notification" in window)) {
+        allowAppAccess();
+        return;
+    }
+
+    if (Notification.permission === "granted") {
+        allowAppAccess();
+        saveFCMToken();
+    } else {
+        blockAppUI();
+    }
+}
+
+function requestNotificationPermission() {
+    if (!("Notification" in window)) return;
+
+    Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+            document.getElementById('perm-denied-msg').style.display = 'none';
+            allowAppAccess();
+            saveFCMToken();
+        } else {
+            document.getElementById('perm-denied-msg').style.display = 'block';
+            blockAppUI();
+        }
+    });
+}
+
+function saveFCMToken() {
+    if (!messaging || !userData.uid) return;
+
+    messaging.getToken()
+        .then((currentToken) => {
+            if (currentToken) {
+                db.ref('users/' + userData.uid + '/fcmToken').set(currentToken);
+            }
+        }).catch((err) => {
+            console.log('Error retrieving FCM token. ', err);
+        });
+}
+
+function blockAppUI() {
+    let screen = document.getElementById('permission-block-screen');
+    let main = document.getElementById('app-main');
+    if(screen) screen.style.display = 'flex';
+    if(main) main.style.display = 'none';
+}
+
+function allowAppAccess() {
+    let screen = document.getElementById('permission-block-screen');
+    if(screen) screen.style.display = 'none';
+    if (auth.currentUser) {
+        let main = document.getElementById('app-main');
+        if(main) main.style.display = 'flex';
+    }
+}
+
+/* =========================
+   MATCH RULES LOGIC
+========================= */
+function openAllRulesModal() {
+    openModal('modal-all-rules');
+    listenRulesRealtime();
+}
+
+function closeAllRulesModal() {
+    closeModal('modal-all-rules');
+}
+
+function listenRulesRealtime() {
+    if (allRulesListenerRef) return;
+
+    const container = document.getElementById('all-rules-container');
+    container.innerHTML = '<p style="text-align:center; color:var(--primary); font-family:\'Orbitron\'; padding: 20px;">Fetching Live Rules <i class="fa-solid fa-spinner fa-spin"></i></p>';
+
+    allRulesListenerRef = db.ref('rules');
+    allRulesListenerRef.on('value', snap => {
+        const rulesData = snap.val() || {};
+        renderAllRules(rulesData);
+    }, error => {
+        console.error("Firebase Rules fetch error:", error);
+        container.innerHTML = '<p style="text-align:center; color:var(--accent); padding: 20px;">No rules available.</p>';
+    });
+}
+
+function renderAllRules(data) {
+    const container = document.getElementById('all-rules-container');
+    const modes = [
+        { key: 'BR SOLO', title: 'BR SOLO / BR DUO' },
+        { key: 'BR SQUAD', title: 'BR SQUAD' },
+        { key: 'BR SURVIVAL', title: 'BR SURVIVAL' },
+        { key: 'CS', title: 'CS 2V2 / CS 4V4' },
+        { key: 'LONE WOLF', title: 'LONE WOLF 1V1 / 2V2' },
+        { key: 'FREE MATCH', title: 'FREE MATCH' }
+    ];
+
+    let html = '';
+    modes.forEach(m => {
+        let ruleText = "No rules available.";
+        let foundData = data[m.key] || data[m.title.split(' ')[0]] || null;
+
+        if (foundData) {
+            if (typeof foundData === 'object' && foundData.text && foundData.text.trim() !== '') {
+                ruleText = foundData.text;
+            } else if (typeof foundData === 'string' && foundData.trim() !== '') {
+                ruleText = foundData;
+            }
+        }
+
+        const escapedText = ruleText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        html += `
+        <div class="rule-card-pro mode-rule-card">
+            <h2>${m.title}</h2>
+            <p>${escapedText}</p>
+        </div>`;
+    });
+
+    container.innerHTML = html || '<p style="text-align:center; color:#8892b0;">No rules available.</p>';
+}
+
+function showRules(matchType) {
+    let mType = matchType || "GENERAL";
+    document.getElementById('r-title-head').innerText = mType + " RULES";
+    document.getElementById('rules-content').innerHTML = '<p style="text-align:center; color:var(--primary); font-family:\'Orbitron\'; padding: 20px;">Fetching Live Rules <i class="fa-solid fa-spinner fa-spin"></i></p>';
+    openModal('modal-rules');
+
+    if (rulesListenerRef) {
+        rulesListenerRef.off();
+    }
+
+    rulesListenerRef = db.ref(`rules/${mType}`);
+    rulesListenerRef.on('value', snap => {
+        let rulesText = "No rules available.";
+        let updatedAtHtml = "";
+
+        if (snap.exists() && snap.val()) {
+            const data = snap.val();
+
+            if (typeof data === 'object' && data.text) {
+                rulesText = data.text;
+                if (data.updatedAt) {
+                    const dateObj = new Date(data.updatedAt);
+                    const formattedDate = dateObj.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true });
+                    updatedAtHtml = `<div style="font-size: 0.65rem; color: var(--warning); margin-bottom: 15px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px; text-align: right;">
+                        <i class="fa-regular fa-clock"></i> Last Updated: ${formattedDate}
+                    </div>`;
+                }
+            }
+            else if (typeof data === 'string' && data.trim() !== "") {
+                rulesText = data;
+            }
+        }
+
+        const escapedText = rulesText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        document.getElementById('rules-content').innerHTML = updatedAtHtml + escapedText;
+    }, error => {
+        console.error("Rules fetch error:", error);
+        document.getElementById('rules-content').innerHTML = '<p style="color:var(--accent); text-align:center;">No rules available.</p>';
+    });
+}
+
+function getModeRules(modeTitle, dbRules) {
+    if (dbRules && typeof dbRules === 'object' && dbRules.text) return dbRules.text;
+    if (dbRules && typeof dbRules === 'string' && dbRules.trim() !== "") return dbRules;
+    return "No rules available.";
+}
+
+/* =========================
+   CORE USER LOGIC & MATCHES
+========================= */
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+
+function initializeSession(uid) {
+    listenToUserTheme(uid);
+    syncUser(uid);
+    filterMatchesByCategory('ALL');
+    loadRecentChats();
+
+    if (!notificationListenersInitialized) {
+        setupNotificationListeners();
+        notificationListenersInitialized = true;
+    }
+
+    checkNotificationPermission();
+}
+
+auth.onAuthStateChanged(user => {
+    let authScreen = document.getElementById('auth-screen');
+    if (user) {
+        if(authScreen) authScreen.style.display = 'none';
+        userData.uid = user.uid;
+
+        db.ref('users/' + user.uid).once('value').then(snap => {
+            if (!snap.exists()) {
+                const refCode = user.uid.substring(0, 6).toUpperCase();
+                db.ref('users/' + user.uid).set({
+                    username: "PLAYER",
+                    email: user.email || "",
+                    available_balance: 0,
+                    winning_balance: 0,
+                    total_matches: 0,
+                    total_winnings: 0,
+                    referral_code: refCode,
+                    uidNumber: "PENDING...",
+                    theme: "theme-default" 
+                }).then(() => {
+                    db.ref('meta/uidCounter').transaction(current => {
+                        return (current || 10000000) + 1;
+                    }, (error, committed, snapshot) => {
+                        if (committed) {
+                            db.ref('users/' + user.uid).update({ uidNumber: snapshot.val() });
+                        }
+                    });
+                }).finally(() => {
+                    initializeSession(user.uid);
+                });
+            } else {
+                const data = snap.val();
+                if (!data.theme) {
+                    db.ref('users/' + user.uid).update({ theme: 'theme-default' });
+                }
+                initializeSession(user.uid);
+            }
+        }).catch(err => {
+            console.error("Auth DB Init Error:", err);
+            initializeSession(user.uid);
+        });
+
+    } else {
+        if(authScreen) authScreen.style.display = 'flex';
+        let appMain = document.getElementById('app-main');
+        let permBlock = document.getElementById('permission-block-screen');
+        if(appMain) appMain.style.display = 'none';
+        if(permBlock) permBlock.style.display = 'none';
+    }
+});
+
+function syncUser(uid) {
+    if (userSyncListenerRef) {
+        userSyncListenerRef.off('value');
+    }
+
+    userSyncListenerRef = db.ref('users/' + uid);
+    userSyncListenerRef.on('value', snap => {
+        const d = snap.val() || {};
+
+        let avBal = Number(d.availableBalance !== undefined ? d.availableBalance : (d.available_balance !== undefined ? d.available_balance : (d.wallet_balance || 0))) || 0;
+        let winBal = Number(d.winningBalance !== undefined ? d.winningBalance : (d.winning_balance || 0)) || 0;
+
+        userData = {
+            ...userData,
+            available_balance: avBal,
+            winning_balance: winBal,
+            total_matches: Number(d.total_matches || d.totalMatches || 0) || 0,
+            total_winnings: Number(d.total_winnings || d.totalWinnings || 0) || 0,
+            username: d.username || "PLAYER",
+            referral_code: d.referral_code || d.referralCode || uid.substring(0, 6).toUpperCase(),
+            uidNumber: d.uidNumber || "PENDING..."
+        };
+
+        if (!d.referral_code && !d.referralCode) { db.ref('users/' + uid).update({ referral_code: userData.referral_code }); }
+
+        document.getElementById('h-bal-av').innerText = userData.available_balance.toFixed(2);
+        document.getElementById('h-bal-win').innerText = userData.winning_balance.toFixed(2);
+        document.querySelectorAll('.u-bal-av').forEach(el => el.innerText = userData.available_balance.toFixed(2));
+        document.querySelectorAll('.u-bal-win').forEach(el => el.innerText = userData.winning_balance.toFixed(2));
+        document.getElementById('p-name').innerText = userData.username;
+        if(auth.currentUser) document.getElementById('p-mail').innerText = auth.currentUser.email;
+        document.getElementById('p-uid').innerText = userData.uidNumber;
+        document.getElementById('p-matches').innerText = userData.total_matches;
+        document.getElementById('p-total-win').innerText = userData.total_winnings.toFixed(2);
+        document.getElementById('p-refer-code').innerText = userData.referral_code;
+
+        renderTransactions(d.transactions || {});
+    });
+}
+
+function filterMatchesByCategory(cat, btnElement) {
+    if (btnElement) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+    }
+
+    const container = document.getElementById('mode-container');
+    const filteredModes = cat === 'ALL' ? gameModes : gameModes.filter(m => m.cat === cat);
+
+    container.innerHTML = filteredModes.map(m => `
+        <div class="mode-card" onclick="openMatches('${m.id}')">
+            <img src="${m.img}">
+            <div class="mode-info"><h2>${m.id}</h2></div>
+        </div>
+    `).join('');
+}
+
+function switchNav(page) { 
+    if (page === 'home') {
+        let activeModal = document.querySelector('.modal.active');
+        if(activeModal) closeModal(activeModal.id); 
+    }
+}
+
+function openMatches(modeId) {
+    currentMode = modeId;
+    document.getElementById('m-title-head').innerText = modeId;
+    switchMatchTab('ongoing');
+    openModal('modal-matches');
+}
+
+function switchMatchTab(tab) {
+    currentMatchTab = tab;
+    document.getElementById('tab-ongoing').classList.remove('active');
+    document.getElementById('tab-results').classList.remove('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    loadMatchesData();
+}
+
+function loadMatchesData() {
+    const container = document.getElementById('match-list-container');
+    container.innerHTML = '<p style="text-align:center; margin-top:20px; color:#8892b0;">Loading...</p>';
+
+    if (matchesListenerRef) {
+        matchesListenerRef.off('value');
+    }
+
+    matchesListenerRef = db.ref('matches');
+    matchesListenerRef.on('value', snap => {
+        let html = "";
+        if (!snap.exists()) {
+            container.innerHTML = "<p style='text-align:center; color:#8892b0; font-size:0.8rem; margin-top:20px;'>No matches found.</p>";
+            return;
+        }
+
+        snap.forEach(child => {
+            const m = child.val();
+            const mid = child.key;
+
+            const matchModeKey = m.type || m.matchType || m.mode || "";
+            const hasJoined = m.participants && m.participants[userData.uid];
+            const titleText = m.title || m.matchTitle || m.type || m.mode || 'Match';
+
+            const rId = m.room ? (m.room.roomId || m.room.id) : null;
+            const rPass = m.room ? (m.room.roomPass || m.room.pass) : null;
+
+            if (hasJoined && rId && !notifiedRoomIds.has(mid)) {
+                notifiedRoomIds.add(mid);
+                pushLocalNotification(`Room Info: ${titleText}`, `ID: ${rId} \nPass: ${rPass}`, Date.now());
+                showToast("ROOM INFO PUBLISHED! CHECK NOTIFICATIONS.");
+            }
+
+            if (matchModeKey === currentMode) {
+                if (currentMatchTab === 'ongoing' && (m.status === "ongoing" || (!m.status && !m.isResultPublished))) {
+                    html += createMatchCard(mid, m, hasJoined, titleText);
+                }
+                else if (currentMatchTab === 'results' && (m.status === "completed" || m.isResultPublished)) {
+                    if (!m.resultTime || (Date.now() - m.resultTime < 43200000)) {
+                        html += createResultCard(mid, m, titleText);
+                    }
+                }
+            }
+        });
+
+        container.innerHTML = html || `<p style='text-align:center; color:#8892b0; font-size:0.8rem; margin-top:20px;'>No ${currentMatchTab} matches.</p>`;
+    });
+}
+
+function createMatchCard(mid, m, hasJoined, titleText) {
+    const isLive = m.startTime <= Date.now();
+    const joinedCount = m.participants ? Object.keys(m.participants).length : 0;
+    const slots = m.totalSlots || 48;
+    const prog = Math.min((joinedCount / slots) * 100, 100);
+    const tDate = m.startTime ? new Date(m.startTime).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric' }) : "TBA";
+
+    let btnHtml = "";
+    if (hasJoined) {
+        btnHtml = `<button class="tmf-btn" style="background:#28a745; color:#fff;" onclick="viewMatchDetails('${mid}')">JOINED - VIEW DETAILS</button>`;
+    } else if (joinedCount >= slots) {
+        btnHtml = `<button class="tmf-btn" style="background:#444; color:#fff;" disabled>MATCH FULL</button>`;
+    } else {
+        btnHtml = `<button class="tmf-btn btn-blue" onclick="initJoin('${mid}', '${titleText}', ${m.entryFee || 0})">JOIN NOW</button>`;
+    }
+
+    return `
+        <div class="match-card">
+            <div class="match-card-header" onclick="viewMatchDetails('${mid}')" style="cursor:pointer;">
+                <div>
+                    <b style="color:var(--primary); font-family:'Orbitron'; font-size:0.9rem;">${titleText} #${m.matchNumber || '1'}</b>
+                    <div style="font-size:0.6rem; color:#8892b0; margin-top:2px;">${tDate} | Map: ${m.map || 'Bermuda'}</div>
+                </div>
+                <span class="badge ${isLive ? 'b-live' : 'b-up'}">${isLive ? 'LIVE' : 'UPCOMING'}</span>
+            </div>
+            <div class="match-card-body">
+                <div class="match-stats">
+                    <div class="stat-box"><div class="stat-title">PRIZE</div><div class="stat-val">৳${m.totalPrize || 0}</div></div>
+                    <div class="stat-box"><div class="stat-title">PER KILL</div><div class="stat-val">৳${m.perKill || 0}</div></div>
+                    <div class="stat-box"><div class="stat-title">ENTRY</div><div class="stat-val" style="color:var(--warning);">৳${m.entryFee || 0}</div></div>
+                </div>
+                
+                <div class="slots-text"><span>Joined: ${joinedCount}/${slots}</span><span>${slots - joinedCount} Spots Left</span></div>
+                <div class="progress-container"><div class="progress-fill" style="width:${prog}%"></div></div>
+                
+                ${btnHtml}
+            </div>
+        </div>
+    `;
+}
+
+function initJoin(mid, title, fee) {
+    joiningMatchId = mid; 
+    joiningFee = fee; 
+    joiningTitle = title;
+    document.getElementById('j-match-title').innerText = title;
+    document.getElementById('j-fee').innerText = fee;
+    document.getElementById('j-ign').value = "";
+    openModal('modal-join');
+}
+
+let btnConfirmJoin = document.getElementById('btn-confirm-join');
+if(btnConfirmJoin) {
+    btnConfirmJoin.onclick = async function () {
+        const ign = document.getElementById('j-ign').value.trim();
+        if (!ign) return alert("Please enter your IGN!");
+        if (userData.available_balance < joiningFee) return alert("Insufficient Available Balance! Please deposit.");
+
+        const btn = this; btn.disabled = true; btn.innerText = "JOINING...";
+
+        try {
+            const updates = {};
+            const newAvBal = userData.available_balance - joiningFee;
+            const newTotalMatches = userData.total_matches + 1;
+            const txKey = db.ref().child('users').push().key;
+
+            updates[`users/${userData.uid}/available_balance`] = newAvBal;
+            updates[`users/${userData.uid}/total_matches`] = newTotalMatches;
+            updates[`matches/${joiningMatchId}/participants/${userData.uid}`] = { ign: ign, uid: userData.uid, time: Date.now() };
+
+            if (joiningFee > 0) {
+                updates[`users/${userData.uid}/transactions/${txKey}`] = {
+                    title: `Joined ${joiningTitle}`, amount: -joiningFee, type: 'join', time: Date.now()
+                };
+            }
+
+            await db.ref().update(updates);
+            alert("Successfully joined the match!");
+            closeModal('modal-join');
+        } catch (e) {
+            alert("Error joining match: " + e.message);
+        } finally {
+            btn.disabled = false; btn.innerText = "CONFIRM JOIN";
+        }
+    };
+}
+
+function viewMatchDetails(mid) {
+    if (matchDetailsListenerRef) {
+        matchDetailsListenerRef.off();
+    }
+
+    matchDetailsListenerRef = db.ref(`matches/${mid}`);
+    matchDetailsListenerRef.on('value', snap => {
+        const m = snap.val();
+        if (!m) return;
+
+        const hasJoined = m.participants && m.participants[userData.uid];
+        const titleText = m.title || m.matchTitle || m.type || m.mode || 'Match';
+        const rules = getModeRules(titleText, m.rules);
+
+        let roomHtml = "";
+        if (hasJoined) {
+            const rId = (m.room && (m.room.roomId || m.room.id)) ? (m.room.roomId || m.room.id) : "Not Available";
+            const rPass = (m.room && (m.room.roomPass || m.room.pass)) ? (m.room.roomPass || m.room.pass) : "Not Available";
+
+            if (rId !== "Not Available" || rPass !== "Not Available") {
+                roomHtml = `
+                <div class="room-box">
+                    <h4 style="color:var(--success); margin-bottom:10px; font-family:'Orbitron'; font-size:0.8rem; text-align:center;">ROOM DETAILS</h4>
+                    <div class="room-row"><span>ID: <b style="color:#fff;">${rId}</b></span> <button onclick="copyTxt('${rId}')" class="badge" style="border:1px solid var(--primary); background:rgba(0,210,255,0.1); color:var(--primary);"><i class="fa-regular fa-copy"></i> COPY</button></div>
+                    <div class="room-row"><span>PASS: <b style="color:#fff;">${rPass}</b></span> <button onclick="copyTxt('${rPass}')" class="badge" style="border:1px solid var(--primary); background:rgba(0,210,255,0.1); color:var(--primary);"><i class="fa-regular fa-copy"></i> COPY</button></div>
+                </div>`;
+            } else {
+                roomHtml = `<div class="room-box" style="text-align:center; color:var(--warning); font-size:0.75rem;">Room details will be available before match starts. (Not Available)</div>`;
+            }
+        } else {
+            roomHtml = `<div class="room-box" style="text-align:center; color:var(--accent); font-size:0.8rem; border-color:var(--accent);">আপনি এখনো এই রুমে জয়েন করেন নি ❌</div>`;
+        }
+
+        document.getElementById('details-container').innerHTML = `
+            <h3 style="color:var(--primary); font-family:'Orbitron'; margin-bottom:15px;">${titleText} #${m.matchNumber || '1'}</h3>
+            <div class="match-stats">
+                <div class="stat-box"><div class="stat-title">PRIZE</div><div class="stat-val">৳${m.totalPrize || 0}</div></div>
+                <div class="stat-box"><div class="stat-title">PER KILL</div><div class="stat-val">৳${m.perKill || 0}</div></div>
+                <div class="stat-box"><div class="stat-title">ENTRY</div><div class="stat-val">৳${m.entryFee || 0}</div></div>
+            </div>
+            ${roomHtml}
+            <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px; margin-top:15px;">
+                <h4 style="color:#8892b0; font-size:0.7rem; margin-bottom:8px;">RULES</h4>
+                <p style="font-size:0.75rem; white-space:pre-line; color:#ddd;">${rules}</p>
+            </div>
+            <button class="tmf-btn btn-blue" style="margin-top:15px;" onclick="viewParticipants('${mid}')">VIEW PARTICIPANTS</button>
+        `;
+
+        let matchDetailsModal = document.getElementById('modal-match-details');
+        if (matchDetailsModal && !matchDetailsModal.classList.contains('active')) {
+            openModal('modal-match-details');
+        }
+    });
+}
+
+function viewParticipants(mid) {
+    db.ref(`matches/${mid}/participants`).once('value', snap => {
+        let html = "";
+        if (!snap.exists()) {
+            html = "<p style='text-align:center; color:#8892b0; font-size:0.8rem;'>No players joined yet.</p>";
+        } else {
+            let i = 1;
+            snap.forEach(child => {
+                const p = child.val();
+                html += `<div style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between;">
+                    <span style="color:#fff; font-size:0.8rem;">${i}. ${p.ign}</span>
+                </div>`;
+                i++;
+            });
+        }
+        document.getElementById('participants-list').innerHTML = html;
+        openModal('modal-participants');
+    });
+}
+
+function createResultCard(mid, m, titleText) {
+    const tDate = m.startTime ? new Date(m.startTime).toLocaleString('en-US', { month: 'short', day: 'numeric' }) : "";
+
+    return `
+        <div class="match-card">
+            <div class="match-card-header">
+                <div><b style="color:var(--primary); font-family:'Orbitron'; font-size:0.9rem;">${titleText} #${m.matchNumber || '1'}</b><div style="font-size:0.6rem; color:#8892b0; margin-top:2px;">${tDate}</div></div>
+                <span class="badge" style="background:rgba(0,210,255,0.2); color:var(--primary);">COMPLETED</span>
+            </div>
+            <div class="match-card-body" style="padding:10px 15px;">
+                <button class="tmf-btn btn-blue" style="margin-bottom:0;" onclick="viewResultDetails('${mid}')">VIEW RESULT</button>
+            </div>
+        </div>
+    `;
+}
+
+function viewResultDetails(mid) {
+    db.ref(`matches/${mid}/results`).once('value', snap => {
+        let html = `<h3 style="color:var(--primary); text-align:center; margin-bottom:15px; font-family:'Orbitron';">LEADERBOARD</h3>`;
+        if (!snap.exists()) {
+            html += "<p style='text-align:center; color:#8892b0;'>Result data not found.</p>";
+        } else {
+            let results = [];
+            snap.forEach(c => results.push(c.val()));
+            results.sort((a, b) => a.position - b.position);
+
+            results.forEach(r => {
+                let rankColor = r.position === 1 ? 'var(--warning)' : (r.position === 2 ? '#C0C0C0' : 'var(--primary)');
+                html += `
+                <div class="leaderboard-item">
+                    <div class="rank-badge" style="color:${rankColor}; border:1px solid ${rankColor};">#${r.position}</div>
+                    <div style="flex:1;">
+                        <div style="color:#fff; font-weight:bold; font-size:0.85rem;">${r.ign}</div>
+                        <div style="font-size:0.65rem; color:#8892b0;">Kills: ${r.kills || 0}</div>
+                    </div>
+                    <div style="color:var(--success); font-family:'Orbitron'; font-size:0.9rem;">+৳${r.winningAmount || 0}</div>
+                </div>`;
+            });
+        }
+        document.getElementById('result-details-container').innerHTML = html;
+        openModal('modal-result-details');
+    });
+}
+
+function renderTransactions(txs) {
+    const container = document.getElementById('tx-history');
+    if(!container) return;
+    const txArray = Object.keys(txs).map(k => txs[k]).sort((a, b) => b.time - a.time);
+
+    if (txArray.length === 0) {
+        container.innerHTML = "<p style='text-align:center; color:#8892b0; font-size:0.75rem;'>No transactions yet.</p>";
+        return;
+    }
+
+    let html = "";
+    txArray.slice(0, 15).forEach(tx => {
+        let colorClass = tx.type === 'join' ? 'tx-join' : (tx.type === 'win' ? 'tx-win' : 'tx-dep');
+        let amtColor = tx.amount > 0 ? 'var(--success)' : (tx.type === 'join' ? 'var(--accent)' : '#fff');
+        let sign = tx.amount > 0 ? '+' : '';
+        let d = new Date(tx.time).toLocaleDateString();
+        html += `
+        <div class="tx-item ${colorClass}">
+            <div>
+                <div style="color:#fff; margin-bottom:3px;">${tx.title}</div>
+                <div style="font-size:0.6rem; color:#8892b0;">${d}</div>
+            </div>
+            <div style="color:${amtColor}; font-family:'Orbitron'; font-weight:bold;">${sign}${tx.amount}৳</div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+/* =========================
+   TRANSACTIONS & WALLET
+========================= */
+async function handleDeposit(event) {
+    const amt = parseFloat(document.getElementById('d-amount').value);
+    const trx = document.getElementById('d-trxid').value.trim();
+    const methodEl = document.getElementById('d-method');
+    const method = methodEl ? methodEl.value : "";
+
+    if (!method) return alert("Please select a payment method.");
+    if (!amt || amt <= 0) return alert("Please enter a valid amount greater than 0.");
+    if (!trx) return alert("Please enter the Transaction ID.");
+
+    const btn = event ? event.target : document.querySelector('.btn-blue');
+    if (btn) { btn.disabled = true; btn.innerText = "SUBMITTING..."; }
+
+    try {
+        await db.ref('deposits').push({
+            uid: userData.uid,
+            username: userData.username || "Unknown",
+            amount: amt,
+            paymentMethod: method,
+            transactionId: trx,
+            status: "pending",
+            time: Date.now()
+        });
+        alert("Deposit Request Sent to Admin!");
+        document.getElementById('d-amount').value = "";
+        document.getElementById('d-trxid').value = "";
+        if (methodEl) methodEl.value = "";
+        closeModal('modal-wallet');
+    } catch (error) {
+        alert("Failed to submit deposit.");
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerText = "SUBMIT DEPOSIT"; }
+    }
+}
+
+function loadDepositStatus() {
+    const container = document.getElementById('deposit-list-container');
+    container.innerHTML = "<p style='text-align:center; color:#8892b0;'>Loading history...</p>";
+
+    if (depositListenerRef) depositListenerRef.off();
+    depositListenerRef = db.ref('deposits').orderByChild('uid').equalTo(userData.uid);
+
+    depositListenerRef.on('value', snap => {
+        let html = "";
+        if (!snap.exists()) {
+            container.innerHTML = "<p style='text-align:center; color:#8892b0; margin-top:20px;'>No deposit requests found.</p>";
+            return;
+        }
+
+        let deps = [];
+        snap.forEach(c => deps.push(c.val()));
+        deps.sort((a, b) => b.time - a.time);
+
+        deps.forEach(d => {
+            let stClass = d.status === 'approved' ? 'st-approved' : (d.status === 'rejected' ? 'st-rejected' : 'st-pending');
+            let dt = new Date(d.time).toLocaleString();
+            html += `
+            <div class="notif-item">
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px; align-items:center;">
+                    <span style="font-family:'Orbitron'; font-weight:bold; color:var(--primary); font-size:0.9rem;">৳${d.amount}</span>
+                    <span class="status-badge ${stClass}">${d.status.toUpperCase()}</span>
+                </div>
+                <div style="font-size:0.65rem; color:#ccc;">Method: ${d.paymentMethod} | TrxID: ${d.transactionId}</div>
+                <div style="font-size:0.55rem; color:#8892b0; margin-top:5px;">${dt}</div>
+            </div>
+            `;
+        });
+        container.innerHTML = html;
+    });
+    openModal('modal-deposit-status');
+}
+
+async function handleWithdrawSubmit(event) {
+    event.preventDefault();
+    const method = document.getElementById('w-method').value;
+    const amount = Number(document.getElementById('w-amount').value);
+    const phone = document.getElementById('w-phone').value.trim();
+
+    if (!method) return alert("Please select a payment method.");
+    if (!amount || amount < 50) return alert("Minimum withdraw amount is 50.");
+    if (!phone) return alert("Please enter your account number.");
+    if (userData.winning_balance < amount) return alert("Insufficient winning balance!");
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerText = "SUBMITTING...";
+
+    try {
+        const newWinBal = userData.winning_balance - amount;
+        const txKey = db.ref().child('users').push().key;
+        const withdrawKey = db.ref().child('withdrawals').push().key;
+
+        const updates = {};
+        updates[`users/${userData.uid}/winning_balance`] = newWinBal;
+        updates[`users/${userData.uid}/transactions/${txKey}`] = {
+            title: `Withdraw via ${method}`, amount: -amount, type: 'withdraw', time: Date.now()
+        };
+        updates[`withdrawals/${withdrawKey}`] = {
+            uid: userData.uid,
+            username: userData.username,
+            amount: amount,
+            method: method,
+            phone: phone,
+            status: 'pending',
+            time: Date.now()
+        };
+
+        await db.ref().update(updates);
+        alert("Withdraw request submitted successfully!");
+        closeModal('modal-withdraw');
+        document.getElementById('w-amount').value = "";
+        document.getElementById('w-phone').value = "";
+        document.getElementById('w-method').value = "";
+    } catch (error) {
+        alert("Error submitting withdraw: " + error.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "SUBMIT WITHDRAW";
+    }
+}
+
+async function handleGiftSubmit(event) {
+    const rUidNumber = parseInt(document.getElementById('g-uid').value.trim());
+    const amt = parseFloat(document.getElementById('g-amount').value);
+    const source = document.getElementById('g-source').value;
+
+    if (!rUidNumber || rUidNumber === userData.uidNumber) return alert("Enter valid Receiver UID Number!");
+    if (!amt || amt < 50) return alert("Minimum amount is 50৳");
+
+    if (source === 'available_balance' && amt > userData.available_balance) return alert("Insufficient Available Balance!");
+    if (source === 'winning_balance' && amt > userData.winning_balance) return alert("Insufficient Winning Balance!");
+
+    const btn = event ? event.target : document.querySelector('.btn-blue');
+    if(btn) { btn.disabled = true; btn.innerText = "SEARCHING & SENDING..."; }
+    
+    try {
+        const userQuery = await db.ref('users').orderByChild('uidNumber').equalTo(rUidNumber).once('value');
+
+        if (!userQuery.exists()) {
+            if(btn) { btn.disabled = false; btn.innerText = "SEND NOW"; }
+            return alert("Receiver UID not found! Make sure the number is correct.");
+        }
+
+        let rAuthUid = null;
+        let rData = null;
+
+        userQuery.forEach(childSnapshot => {
+            rAuthUid = childSnapshot.key;
+            rData = childSnapshot.val();
+        });
+
+        if (!rAuthUid) throw new Error("Could not resolve receiver ID");
+
+        const rAvBal = Number(rData.availableBalance !== undefined ? rData.availableBalance : (rData.available_balance || rData.wallet_balance || 0)) || 0;
+
+        const updates = {};
+
+        updates[`users/${userData.uid}/${source}`] = userData[source] - amt;
+        updates[`users/${userData.uid}/transactions/${db.ref().push().key}`] = { title: `Sent Gift to UID: ${rUidNumber}`, amount: -amt, type: 'join', time: Date.now() };
+
+        updates[`users/${rAuthUid}/available_balance`] = rAvBal + amt;
+        updates[`users/${rAuthUid}/transactions/${db.ref().push().key}`] = { title: `Received Gift from UID: ${userData.uidNumber}`, amount: amt, type: 'dep', time: Date.now() };
+
+        await db.ref().update(updates);
+        alert(`Fund transferred successfully to UID ${rUidNumber}!`);
+        document.getElementById('g-uid').value = ""; document.getElementById('g-amount').value = "";
+        closeModal('modal-gift');
+    } catch (e) { 
+        alert(e.message); 
+    } finally { 
+        if(btn) { btn.disabled = false; btn.innerText = "SEND NOW"; }
+    }
+}
+
+/* =========================
+   AUTH FUNCTIONS
+========================= */
+function handleLogin() {
+    const m = document.getElementById('l-mail').value.trim(), p = document.getElementById('l-pass').value;
+    if (!m || !p) return alert("Fill all fields");
+    
+    if (BLOCKED_ADMIN_EMAILS.includes(m.toLowerCase())) {
+        return alert("SECURITY ALERT: Admin login is blocked from the User App. Please use the Admin Panel.");
+    }
+
+    auth.signInWithEmailAndPassword(m, p).then(() => {
+        const pop = document.getElementById('login-popup');
+        if(pop) {
+            pop.classList.add('active');
+            setTimeout(() => pop.classList.remove('active'), 2000);
+        }
+    }).catch(e => alert(e.message));
+}
+
+function handleRegister() {
+    const u = document.getElementById('r-user').value.trim(),
+        m = document.getElementById('r-mail').value.trim(),
+        p = document.getElementById('r-pass').value;
+
+    if (!u || !m || !p) return alert("Fill all fields");
+
+    if (BLOCKED_ADMIN_EMAILS.includes(m.toLowerCase())) {
+        return alert("Registration with admin email is strictly blocked.");
+    }
+
+    auth.createUserWithEmailAndPassword(m, p).then(res => {
+        const authUid = res.user.uid;
+        const refCode = authUid.substring(0, 6).toUpperCase();
+
+        db.ref('users/' + authUid).set({
+            username: u, email: m, available_balance: 0, winning_balance: 0,
+            total_matches: 0, total_winnings: 0, referral_code: refCode, uidNumber: "PENDING...",
+            theme: "theme-default" 
+        }).then(() => {
+            db.ref('meta/uidCounter').transaction(current => {
+                return (current || 10000000) + 1;
+            }, (error, committed, snapshot) => {
+                if (error) {
+                    console.error("UID Transaction Error:", error);
+                } else if (committed) {
+                    const newUID = snapshot.val();
+                    db.ref('users/' + authUid).update({ uidNumber: newUID });
+                }
+            });
+        });
+    }).catch(e => alert(e.message));
+}
+
+function handleForgotPassword(event) {
+    const email = document.getElementById('f-mail').value.trim();
+    if (!email) return alert("Please enter your registered email address.");
+    
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerText = "SENDING...";
+
+    auth.sendPasswordResetEmail(email)
+        .then(() => {
+            alert("Password reset link sent! Check your email inbox (and spam folder).");
+            closeModal('modal-forgot-pass');
+            document.getElementById('f-mail').value = "";
+        })
+        .catch(error => {
+            alert("Error: " + error.message);
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerText = "SEND RESET LINK";
+        });
+}
+
+async function handleChangePassword() {
+    const curr = document.getElementById('cp-curr').value;
+    const newP = document.getElementById('cp-new').value;
+    if (!curr || !newP) return alert("Fill all fields");
+
+    const cred = firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, curr);
+    try {
+        await auth.currentUser.reauthenticateWithCredential(cred);
+        await auth.currentUser.updatePassword(newP);
+        alert("Password Updated!");
+        closeModal('modal-chpass');
+        document.getElementById('cp-curr').value = ""; document.getElementById('cp-new').value = "";
+    } catch (e) { alert(e.message); }
+}
+
+function handleLogout() {
+    auth.signOut().then(() => { location.reload(); });
+}
+
+/* =========================
+   NOTIFICATIONS & UTILS
+========================= */
+function setupNotificationListeners() {
+    db.ref('notifications/global').on('child_added', snap => {
+        let n = snap.val();
+        pushLocalNotification(n.title || "Global Alert", n.message || n.text, n.time || Date.now());
+    });
+
+    db.ref('notifications/match').on('child_added', snap => {
+        let matchId = snap.key;
+        db.ref(`matches/${matchId}/participants/${userData.uid}`).once('value', pSnap => {
+            if (pSnap.exists()) {
+                let n = snap.val();
+                if (n.title || n.message) {
+                    pushLocalNotification(n.title || "Match Alert", n.message || n.text, n.time || Date.now());
+                }
+            }
+        });
+    });
+}
+
+function pushLocalNotification(title, msg, time) {
+    if (Date.now() - time > 86400000) return;
+
+    userNotifications.push({ title: title, message: msg, time: time });
+    unreadNotifsCount++;
+
+    const badge = document.getElementById('notif-count');
+    if(badge) {
+        badge.innerText = unreadNotifsCount;
+        badge.style.display = 'flex';
+    }
+
+    showToast(`NEW NOTIFICATION: ${title}`);
+}
+
+function showNotifications() {
+    const container = document.getElementById('notif-list-container');
+
+    unreadNotifsCount = 0;
+    const badge = document.getElementById('notif-count');
+    if(badge) badge.style.display = 'none';
+
+    if (userNotifications.length === 0) {
+        container.innerHTML = "<p style='text-align:center; color:#8892b0; margin-top:20px;'>No new notifications.</p>";
+    } else {
+        let html = "";
+        userNotifications.sort((a, b) => b.time - a.time).forEach(n => {
+            let dt = new Date(n.time).toLocaleString();
+            html += `
+            <div class="notif-item">
+                <div style="font-family:'Orbitron'; font-size:0.75rem; color:var(--primary); margin-bottom:5px;">${n.title}</div>
+                <div style="font-size:0.7rem; color:#ddd; white-space:pre-line;">${n.message}</div>
+                <div style="font-size:0.55rem; color:#8892b0; margin-top:5px;">${dt}</div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }
+    openModal('modal-notifications');
+}
+
+function openTelegram() {
+    window.open('https://t.me/tmftourbdofficial', '_blank');
+}
+
+function copyTxt(t) {
+    if (t === "PENDING..." || t === "Not Available") return;
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(t).then(() => showToast("Copied: " + t));
+    } else {
+        let textArea = document.createElement("textarea");
+        textArea.value = t;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try { document.execCommand('copy'); showToast("Copied: " + t); }
+        catch (err) { console.error('Copy failed', err); }
+        textArea.remove();
+    }
+}
+
+function copyReferLink() {
+    const link = `https://tmf-tour.web.app/?ref=${userData.referral_code}`;
+    copyTxt(link);
+}
+
+/* =========================
+   REAL-TIME CHAT SYSTEM
+========================= */
+async function searchUserForChat() {
+    const input = document.getElementById('chat-search-uid').value.trim();
+    if(!input) return alert("Enter UID, Username, or Email to search.");
+
+    const resultDiv = document.getElementById('chat-search-result');
+    resultDiv.innerHTML = '<p style="font-size:0.8rem; color:var(--primary);">Searching <i class="fa-solid fa-spinner fa-spin"></i></p>';
+
+    try {
+        let rUid = null;
+        let rName = null;
+        let rUidNum = null;
+        let found = false;
+
+        const processSnap = (snap) => {
+            if (snap.exists()) {
+                snap.forEach(child => {
+                    rUid = child.key;
+                    const data = child.val();
+                    rName = data.username || data.name || 'Unknown Player';
+                    rUidNum = data.uidNumber || 'N/A';
+                });
+                return true;
+            }
+            return false;
+        };
+
+        const searchNum = parseInt(input);
+        if (!isNaN(searchNum) && input == searchNum.toString()) {
+            const numQuery = await db.ref('users').orderByChild('uidNumber').equalTo(searchNum).once('value');
+            found = processSnap(numQuery);
+        }
+
+        if (!found && input.includes('@')) {
+            const emailQuery = await db.ref('users').orderByChild('email').equalTo(input.toLowerCase()).once('value');
+            found = processSnap(emailQuery);
+        }
+
+        if (!found) {
+            const userQuery = await db.        ref('users').orderByChild('username').equalTo(input).once('value');
+            found = processSnap(userQuery);
+        }
+
+        if (!found) {
+            resultDiv.innerHTML = '<p style="color:var(--accent); font-size:0.8rem;">User not found!</p>';
+            return;
+        }
+
+        if (rUid === userData.uid) {
+            resultDiv.innerHTML = '<p style="color:var(--warning); font-size:0.8rem;">You cannot chat with yourself.</p>';
+            return;
+        }
+
+        resultDiv.innerHTML = `
+            <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; border: 1px solid rgba(0, 210, 255, 0.2);">
+                <div>
+                    <div style="font-weight:bold; color:#fff;">${rName}</div>
+                    <div style="font-size:0.6rem; color:#8892b0;">UID: ${rUidNum}</div>
+                </div>
+                <button class="tmf-btn btn-blue" style="margin:0; padding: 5px 10px; font-size: 0.7rem;" onclick="initChat('${rUid}', '${rName}')">MESSAGE</button>
+            </div>
+        `;
+
+    } catch (e) {
+        resultDiv.innerHTML = `<p style="color:var(--accent); font-size:0.8rem;">Error: ${e.message}</p>`;
+    }
+}
+
+function initChat(otherUid, otherName) {
+    const sortedIds = [userData.uid, otherUid].sort();
+    currentChatId = `${sortedIds[0]}_${sortedIds[1]}`;
+    
+    const titleEl = document.getElementById('chat-room-title');
+    if(titleEl) titleEl.innerText = otherName;
+    
+    const msgContainer = document.getElementById('chat-messages');
+    if(msgContainer) msgContainer.innerHTML = '<p style="text-align:center; color:#8892b0; font-size:0.8rem; margin-top:20px;">Loading messages...</p>';
+    
+    openModal('modal-chat-room');
+    
+    const updates = {};
+    updates[`users/${userData.uid}/recentChats/${otherUid}`] = { uid: otherUid, name: otherName, lastUpdate: Date.now() };
+    updates[`users/${otherUid}/recentChats/${userData.uid}`] = { uid: userData.uid, name: userData.username, lastUpdate: Date.now() };
+    db.ref().update(updates);
+
+    if (currentChatRef) {
+        currentChatRef.off();
+    }
+    
+    currentChatRef = db.ref(`s/${currentChatId}/messages`);
+    currentChatRef.on('value', snap => {
+        let html = '';
+        if (!snap.exists()) {
+            html = '<p style="text-align:center; color:#8892b0; font-size:0.8rem; margin-top:20px;">No messages yet. Say hi!</p>';
+        } else {
+            snap.forEach(child => {
+                const msg = child.val();
+                const isMe = msg.senderId === userData.uid;
+                const timeStr = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                html += `
+                    <div style="display:flex; flex-direction:column; align-items: ${isMe ? 'flex-end' : 'flex-start'}; margin-bottom: 10px;">
+                        <div style="max-width: 75%; padding: 8px 12px; border-radius: 8px; font-size:0.85rem; background: ${isMe ? 'var(--primary)' : 'rgba(255,255,255,0.1)'}; color: ${isMe ? '#000' : '#fff'}; word-wrap: break-word;">
+                            ${msg.text}
+                        </div>
+                        <div style="font-size: 0.55rem; color: #8892b0; margin-top: 3px;">${timeStr}</div>
+                    </div>
+                `;
+            });
+        }
+        
+        if(msgContainer) {
+            msgContainer.innerHTML = html;
+            setTimeout(() => {
+                msgContainer.scrollTop = msgContainer.scrollHeight;
+            }, 50);
+        }
+    });
+}
+
+async function sendChatMessage() {
+    const input = document.getElementById('chat-msg-input');
+    if(!input) return;
+    
+    const text = input.value.trim();
+    if (!text || !currentChatId) return;
+
+    input.value = '';
+    
+    try {
+        const msgRef = db.ref(`chats/${currentChatId}/messages`).push();
+        await msgRef.set({
+            senderId: userData.uid,
+            text: text,
+            timestamp: Date.now()
+        });
+        
+        const updates = {};
+        const otherUid = currentChatId.replace(userData.uid, '').replace('_', '');
+        updates[`users/${userData.uid}/recentChats/${otherUid}/lastUpdate`] = Date.now();
+        updates[`users/${otherUid}/recentChats/${userData.uid}/lastUpdate`] = Date.now();
+        db.ref().update(updates);
+        
+    } catch (e) {
+        alert("Failed to send message: " + e.message);
+    }
+}
+
+function loadRecentChats() {
+    if (!userData.uid) return;
+    
+    if (recentChatsRef) recentChatsRef.off();
+    recentChatsRef = db.ref(`users/${userData.uid}/recentChats`);
+    
+    recentChatsRef.orderByChild('lastUpdate').on('value', snap => {
+        const container = document.getElementById('recent-chats-container');
+        if (!container) return;
+
+        let html = '';
+        if (!snap.exists()) {
+            container.innerHTML = '<p style="text-align:center; color:#8892b0; font-size:0.8rem; padding: 20px;">No recent chats found.</p>';
+            return;
+        }
+
+        let chats = [];
+        snap.forEach(child => chats.push(child.val()));
+        chats.sort((a, b) => b.lastUpdate - a.lastUpdate);
+
+        chats.forEach(chat => {
+            html += `
+                <div class="recent-chat-item" onclick="initChat('${chat.uid}', '${chat.name}')" style="display:flex; justify-content:space-between; align-items:center; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor:pointer; transition: background 0.3s;">
+                    <div>
+                        <div style="font-weight:bold; color:#fff; font-size: 0.9rem; font-family: 'Orbitron', sans-serif;">${chat.name}</div>
+                        <div style="font-size:0.65rem; color:#8892b0;">Tap to view conversation</div>
+                    </div>
+                    <div style="background: rgba(0, 210, 255, 0.1); padding: 5px 8px; border-radius: 4px;">
+                        <i class="fa-solid fa-chevron-right" style="color:var(--primary); font-size:0.8rem;"></i>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    });
+}
+// ================== FORCE UPDATE FIX ==================
+function goToUpdate(){
+  if(confirm("Update app now?")){
+    window.location.href = FORCE_UPDATE_LINK;
+  }
+}
+
+// ================== REFUND SYSTEM ==================
+function refundMatch(matchId){
+  firebase.database().ref("matches/"+matchId+"/players").once("value")
+  .then(snap=>{
+    let updates = [];
+
+    snap.forEach(p=>{
+      const data = p.val();
+
+      const ref = firebase.database().ref("users/"+data.uid+"/wallet");
+
+      updates.push(
+        ref.transaction(bal => (bal || 0) + data.entryFee)
+      );
+    });
+
+    return Promise.all(updates);
+  })
+  .then(()=>{
+    return firebase.database().ref("matches/"+matchId).update({
+      status: "cancelled"
+    });
+  })
+  .then(()=>{
+    alert("Match cancelled & refunded");
+    if(typeof loadMatches === "function"){
+      loadMatches();
+    }
+  });
+}
+
+// ================== CANCEL MATCH ==================
+function cancelMatch(matchId){
+  if(confirm("Are you sure to cancel this match?")){
+    refundMatch(matchId);
+  }
+}
+
+// ================== JOIN TYPE (SOLO / DUO) ==================
+document.addEventListener("DOMContentLoaded", function(){
+  const joinType = document.getElementById("join-type");
+  if(joinType){
+    joinType.onchange = function(){
+      const teamInput = document.getElementById("j-team");
+      if(teamInput){
+        teamInput.style.display = this.value === "duo" ? "block" : "none";
+      }
+    };
+  }
+});
+
+// ================== TEAM SYSTEM ==================
+function generateTeamData(joinType){
+  let teamId = null;
+  let teamColor = null;
+
+  if(joinType === "duo"){
+    teamId = Date.now();
+    teamColor = "#" + Math.floor(Math.random()*16777215).toString(16);
+  }
+
+  return { teamId, teamColor };
+}
+
+// ================== RESULT CALCULATION ==================
+function calculateResult(position, kills, perKill, prizeMap){
+  let killMoney = kills * perKill;
+  let posPrize = prizeMap[position] || 0;
+  return killMoney + posPrize;
+}
+
+// ================== APPLY RESULT (ADMIN) ==================
+function applyResult(uid, position, kills, match){
+  let earn = calculateResult(position, kills, match.perKill, match.prizeMap);
+
+  firebase.database().ref("users/"+uid+"/wallet").transaction(bal=>{
+    return (bal || 0) + earn;
+  });
+
+  return earn;
+}
+
+// ================== RESULT DISPLAY ==================
+function renderResults(players){
+  let html = "";
+
+  players.forEach(p=>{
+    html += `
+      <div style="padding:5px;border-bottom:1px solid #444;">
+        ${p.name} | Pos:${p.position} | Kill:${p.kills} | Earn:${p.earn}
+      </div>
+    `;
+  });
+
+  const container = document.getElementById("result-details-container");
+  if(container){
+    container.innerHTML = html;
+  }
+}
+
+// ================= CURRENT CHAT ID =================
+
+
+// ================= OPEN CHAT =================
+function initChat(otherUid, otherName) {
+    const myUid = userData.uid;
+
+    // 🔥 unique chatId বানানো (same for both users)
+    const sortedIds = [myUid, otherUid].sort();
+    currentChatId = `${sortedIds[0]}_${sortedIds[1]}`;
+
+    // modal open
+    document.getElementById("modal-chat-room").style.display = "block";
+
+    // নাম দেখানো
+    document.getElementById("chat-room-name").innerText = otherName || "PLAYER";
+
+    // 🔥 message load
+    const chatRef = db.ref(`chats/${currentChatId}/messages`);
+
+    chatRef.on('value', snap => {
+        let html = "";
+
+        snap.forEach(msg => {
+            const data = msg.val();
+
+            html += `
+                <div style="
+                    padding:6px;
+                    margin:5px;
+                    background:#1e293b;
+                    border-radius:8px;
+                ">
+                    ${data.text}
+                </div>
+            `;
+        });
+
+        document.getElementById("chat-messages-container").innerHTML = html;
+    });
+}
+
+
+// ================= LOAD MESSAGES =================
+function loadChatMessages(chatId){
+    db.ref(`chats/${chatId}/messages`).on("value", snap=>{
+        let html = "";
+
+        snap.forEach(msg=>{
+            const data = msg.val();
+
+            html += `
+                <div style="
+                  padding:6px;
+                  margin:5px;
+                  background:#1e293b;
+                  border-radius:8px;
+                  max-width:70%;
+                ">
+                  ${data.text}
+                </div>
+            `;
+        });
+
+        document.getElementById("chat-messages-container").innerHTML = html;
+    });
+}
+
+
+// ================= SEND MESSAGE =================
+async function sendChatMessage() {
+    const input = document.getElementById('chat-msg-input');
+    if(!input) return;
+    
+    const text = input.value.trim();
+    if (!text || !currentChatId) return;
+
+    input.value = '';
+    
+    try {
+        const msgRef = db.ref(`chats/${currentChatId}/messages`).push();
+        await msgRef.set({
+            senderId: userData.uid,
+            text: text,
+            timestamp: Date.now()
+        });
+        
+        const updates = {};
+        const otherUid = currentChatId.replace(userData.uid, '').replace('_', '');
+        updates[`users/${userData.uid}/recentChats/${otherUid}/lastUpdate`] = Date.now();
+        updates[`users/${otherUid}/recentChats/${userData.uid}/lastUpdate`] = Date.now();
+        db.ref().update(updates);
+        
+    } catch (e) {
+        alert("Failed to send message: " + e.message);
+    }
+}
+
+// ===== CHAT SYSTEM START =====
+
+// global chat id
+currentChatId = null;
+
+// 🔥 OPEN CHAT
+function initChat(otherUid, otherName){
+    try{
+        const myUid = userData.uid;
+
+        // unique chat id
+        const ids = [myUid, otherUid].sort();
+        currentChatId = ids[0] + "_" + ids[1];
+
+        // open modal
+        document.getElementById("modal-chat-room").style.display = "block";
+
+        // set name
+        document.getElementById("chat-room-name").innerText = otherName || "PLAYER";
+
+        // load messages
+        const ref = db.ref("chats/" + currentChatId + "/messages");
+
+        ref.off(); // prevent duplicate listener
+
+        ref.on("value", snap=>{
+            let html = "";
+
+            snap.forEach(msg=>{
+                const d = msg.val();
+
+                html += `
+                    <div style="padding:6px;margin:5px;background:#1e293b;border-radius:8px;">
+                        ${d.text}
+                    </div>
+                `;
+            });
+
+            document.getElementById("chat-messages-container").innerHTML = html;
+        });
+
+    }catch(e){
+        console.log(e);
+    }
+}
+
+
+// 🔥 SEND MESSAGE
+async function sendChatMessage(){
+    const input = document.getElementById("chat-msg-input");
+    if(!input) return;
+
+    const text = input.value.trim();
+    if(!text || !currentChatId) return;
+
+    input.value = "";
+
+    await db.ref("chats/" + currentChatId + "/messages").push({
+        senderId: userData.uid,
+        text: text,
+        timestamp: Date.now()
+    });
+}
+
+
+// 🔥 LOAD RECENT CHATS
+function loadRecentChats(){
+    const container = document.getElementById("recent-chats-container");
+    if(!container) return;
+
+    if(!userData || !userData.uid){
+        console.log("User not loaded");
+        return;
+    }
+
+    db.ref("users/"+userData.uid+"/recentChats")
+    .once("value", snap=>{
+
+        let html = "";
+
+        snap.forEach(c=>{
+            const uid = c.key;
+            const data = c.val();
+            const name = data.name || "Player";
+
+            html += `
+              <div onclick="initChat('${uid}','${name}')"
+                   style="padding:10px;border-bottom:1px solid #333;cursor:pointer;">
+                ${name}
+              </div>
+            `;
+        });
+
+        container.innerHTML = html || "<p style='padding:10px'>No chats found</p>";
+    });
+}
+
+// ===== CHAT SYSTEM END =====
+
+</script>
+</body>
+</html>
